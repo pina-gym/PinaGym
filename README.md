@@ -1,5 +1,7 @@
 # PinaGym
 
+*Powered by PinaPOS*
+
 Aplikasi manajemen gym dengan dashboard dan menu yang berbeda untuk tiap role (Admin, Kasir, Trainer). Berjalan sebagai **PWA**: bisa dipasang di HP atau komputer dan tetap bisa dipakai tanpa internet. Data tersimpan di perangkat lebih dulu, dan dicadangkan otomatis setiap hari ke Supabase.
 
 ## Fitur
@@ -76,3 +78,6 @@ Hanya untuk admin dan **wajib PIN pemulihan** (min. 6 karakter, diatur di Manaje
 
 ## Pencarian daftar (v41)
 Riwayat Kunjungan, Transaksi, Cetak Ulang, dan Log Aktivitas punya kotak cari yang menelusuri **seluruh** data (bukan hanya yang tampil) + tombol "Tampilkan lebih banyak". Tabel lain yang panjang (≥6 baris) otomatis mendapat kotak cari (search.js).
+
+## Watermark (v42)
+Tulisan "Powered by PinaPOS" tampil di layar login, menu samping, bawah tiap halaman, struk (layar dan thermal), kartu member (layar, cetak, PDF), slip dan rekap gaji, serta baris akhir tiap sheet Excel. Atur di app.css (`.lbox::after`, `.side::after`, `.rc::after`) dan print.js.

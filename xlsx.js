@@ -54,6 +54,7 @@ function xSheets(){const tx=xTx(),[a,b]=xRange(),prof=can('report.profit'),ok=tx
  tx.forEach(t=>{const m=t.mid?M(t.mid):null;rows2.push([t.inv,t.date,t.time,TJ[t.type]||t.type,byName(t.by),t.method==='cash'?'Tunai':'Non-tunai',m?m.name+' ('+m.code+')':'',{v:t.total,n:1},t.voided?'Batal':'Sah'])});
  const rows3=[H(['Invoice','Tanggal','Item','Qty','Harga (Rp)','Subtotal (Rp)',...(prof?['Modal (Rp)','Laba (Rp)']:[])])];
  ok.forEach(t=>t.items.forEach(i=>{const st=i.qty*i.price;rows3.push([t.inv,t.date,i.name,i.qty,{v:i.price,n:1},{v:st,n:1},...(prof?[{v:i.cost*i.qty,n:1},{v:st-i.cost*i.qty,n:1}]:[])])}));
+ [rows1,rows2,rows3].forEach(r=>{r.push([]);r.push([{v:'Powered by PinaPOS'}])});
  return[{name:'Ringkasan harian',rows:rows1,widths:[13,18,18,14,14,14,16]},{name:'Transaksi',rows:rows2,widths:[20,12,8,13,18,12,28,14,9]},{name:'Item terjual',rows:rows3,widths:[20,12,30,7,14,15,14,14]}]}
 function xExport(){const[a,b]=xRange(),bl=Xlsx.build(xSheets());Card.download(bl,'Transaksi-'+a+(a===b?'':'_sd_'+b)+'.xlsx');log('export_excel',a+' s/d '+b)}
 {const _pt=P.transactions;

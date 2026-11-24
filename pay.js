@@ -29,12 +29,12 @@ function slipLines(s,ym){const L=[],a=(t,b,sz)=>L.push({t,b:!!b,s:sz}),R=(x)=>'R
  (s.adj||[]).forEach(x=>a(lrp((x.amt>0?'Bonus: ':'Potongan: ')+x.label.slice(0,36),(x.amt>0?'+ ':'- ')+R(Math.abs(x.amt)))));
  a('-'.repeat(PW));a(lrp('TOTAL DITERIMA',R(s.total)),1,11);a('-'.repeat(PW));
  if(s.kind==='trainer'&&s.sess.length){a('');a('Rincian sesi selesai',1);s.sess.forEach(x=>{const m=x.mid?S.members.find(y=>y.id===x.mid):null;a(lrp(x.date.slice(8)+'/'+x.date.slice(5,7)+' '+(x.time||'')+' '+(m?asc(m.name).slice(0,28):'Umum'),fnum(x.price||0)))})}
- a('');a('Dicetak '+T0+' '+hhmm(),0,8);return L}
+ a('');a('Dicetak '+T0+' '+hhmm(),0,8);a('Powered by PinaPOS',0,8);return L}
 function rekapLines(ym){const L=[],a=(t,b,sz)=>L.push({t,b:!!b,s:sz}),P=payees(ym);
  a('REKAP GAJI '+asc(S.settings.gym_name).toUpperCase(),1,15);a('Periode: '+ymLbl(ym),0,10);a('');
  a(lrp('Nama (jabatan)','Total'),1);a('-'.repeat(PW));
  P.forEach(s=>{a(lrp(s.name.slice(0,30)+' ('+s.role+')','Rp '+fnum(s.total)));if(s.kind==='trainer')a('   pokok '+fnum(s.base)+' + komisi '+s.pct+'% dari '+fnum(s.omzet)+' ('+s.count+' sesi)',0,9);else a('   gaji pokok',0,9)});
- a('-'.repeat(PW));a(lrp('TOTAL GAJI','Rp '+fnum(P.reduce((x,s)=>x+s.total,0))),1,11);a('');a('Dicetak '+T0+' '+hhmm(),0,8);return L}
+ a('-'.repeat(PW));a(lrp('TOTAL GAJI','Rp '+fnum(P.reduce((x,s)=>x+s.total,0))),1,11);a('');a('Dicetak '+T0+' '+hhmm(),0,8);a('Powered by PinaPOS',0,8);return L}
 
 /* ---- PDF teks A4 (Courier + Helvetica-Bold), tanpa library ---- */
 function pdfDoc(lines){const pw=595.28,ph=841.89,m=48,pages=[],lg=S.settings.logo?Card.jpg(S.settings.logo_j||S.settings.logo):null;let cur=[],y=ph-m;

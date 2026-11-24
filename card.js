@@ -19,6 +19,7 @@ function svg(m,o){ // o: {gym,pkg,end,status}
 <text x="56" y="92" font-family="Arial,Helvetica,sans-serif" font-size="46" font-weight="700" fill="#fff">${xe(o.gym)}</text>
 <text x="56" y="132" font-family="Arial,Helvetica,sans-serif" font-size="22" fill="#94a3b8" letter-spacing="3">KARTU MEMBER</text>
 <text x="56" y="268" font-family="Arial,Helvetica,sans-serif" font-size="44" font-weight="700" fill="#fff">${nm}</text>
+<text x="56" y="${H-30}" font-family="Arial,Helvetica,sans-serif" font-size="17" fill="#64748b">Powered by PinaPOS</text>
 <text x="56" y="318" font-family="Courier New,monospace" font-size="38" font-weight="700" fill="#f59e0b">${xe(m.code)}</text>
 <text x="56" y="400" font-family="Arial,Helvetica,sans-serif" font-size="22" fill="#94a3b8">PAKET</text><text x="56" y="432" font-family="Arial,Helvetica,sans-serif" font-size="30" fill="#fff">${xe(o.pkg)}</text>
 <text x="300" y="400" font-family="Arial,Helvetica,sans-serif" font-size="22" fill="#94a3b8">BERLAKU S/D</text><text x="300" y="432" font-family="Arial,Helvetica,sans-serif" font-size="30" fill="#fff">${xe(o.end)}</text>
@@ -35,7 +36,7 @@ function pcontent(m,o){
  const T=(x,y,size,font,rgb,t)=>`BT /${font} ${(size*s).toFixed(2)} Tf ${rgb} rg ${X(x)} ${Y(y)} Td (${lat(t).replace(/[\\()]/g,'\\$&')}) Tj ET\n`;
  const nm=m.name.length>26?m.name.slice(0,25):m.name;
  c+=T(56,92,46,'F2','1 1 1',o.gym)+T(56,132,22,'F1','0.58 0.64 0.72','KARTU MEMBER')+T(56,268,44,'F2','1 1 1',nm)+T(56,318,38,'F2','0.961 0.620 0.043',m.code)
-  +T(56,400,22,'F1','0.58 0.64 0.72','PAKET')+T(56,432,30,'F1','1 1 1',o.pkg)+T(300,400,22,'F1','0.58 0.64 0.72','BERLAKU S/D')+T(300,432,30,'F1','1 1 1',o.end);
+  +T(56,400,22,'F1','0.58 0.64 0.72','PAKET')+T(56,432,30,'F1','1 1 1',o.pkg)+T(56,H-30,17,'F1','0.39 0.45 0.55','Powered by PinaPOS')+T(300,400,22,'F1','0.58 0.64 0.72','BERLAKU S/D')+T(300,432,30,'F1','1 1 1',o.end);
  c+=`1 1 1 rg ${X(qx)} ${Y(qy+qs)} ${L(qs)} ${L(qs)} re f\n0.059 0.090 0.165 rg\n`;
  for(let r=0;r<n;r++)for(let cc=0;cc<n;cc++)if(q[r][cc])c+=`${X(qx+(cc+1)*cell)} ${Y(qy+(r+2)*cell)} ${L(cell)} ${L(cell)} re f\n`;
  const lg=LOGO()?jpg(LOGOP()):null;

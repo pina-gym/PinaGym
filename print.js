@@ -16,7 +16,7 @@ function rcLines(d,w){const L=[],rule='-'.repeat(w),add=(t,a,b)=>L.push({t,a:a||
  wrapT(d.gym,w).forEach(x=>add(x,'c',1));wrapT(d.addr,w).forEach(x=>add(x,'c'));if(d.tel)add(asc(d.tel),'c');add(rule);
  d.invs.forEach((v,i)=>add(i===0?lr(v,d.dt.slice(5),w):asc(v)));add(lr('Kasir',d.kasir,w));if(d.member)wrapT('Member: '+d.member,w).forEach(x=>add(x));add(rule);
  d.items.forEach(i=>{wrapT(i.name,w).forEach(x=>add(x));add(lr('  '+i.qty+' x '+fnum(i.price),fnum(i.qty*i.price),w))});
- add(rule);add(lr('TOTAL','Rp '+fnum(d.total),w),'l',1);add(lr('Metode',d.method,w));if(d.voided)add('*** DIBATALKAN ***','c',1);add(rule);add('Terima kasih','c');return L}
+ add(rule);add(lr('TOTAL','Rp '+fnum(d.total),w),'l',1);add(lr('Metode',d.method,w));if(d.voided)add('*** DIBATALKAN ***','c',1);add(rule);add('Terima kasih','c');add('Powered by PinaPOS','c');return L}
 function escpos(lines){const o=[0x1b,0x40,0x1b,0x74,0];
  lines.forEach(l=>{o.push(0x1b,0x61,l.a==='c'?1:l.a==='r'?2:0,0x1b,0x45,l.b?1:0);for(const ch of asc(l.t))o.push(ch.charCodeAt(0));o.push(0x0a)});
  o.push(0x1b,0x61,0,0x1b,0x45,0,0x1b,0x64,4,0x1d,0x56,0x42,0x00);return new Uint8Array(o)}

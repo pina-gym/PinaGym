@@ -179,3 +179,10 @@ body:has(#modal .cartm) .paybar{display:none}
 #wrm{position:fixed;right:12px;top:64px;width:min(340px,calc(100vw - 24px));max-height:60vh;overflow:auto;z-index:60;background:var(--surface);color:var(--ink);border:2px solid var(--warn,#d97706);border-radius:12px;padding:12px;box-shadow:0 10px 30px #0004}
 #wrm .wri{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line,#0002)}
 #wrb{position:relative}#wrb.has svg{color:var(--warn,#d97706)}.wrbadge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:#dc2626;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 4px}
+
+/* watermark */
+.lbox::after{content:"Powered by PinaPOS";display:block;margin-top:22px;text-align:center;font-size:12px;letter-spacing:.04em;opacity:.6}
+.side::after{content:"Powered by PinaPOS";display:block;padding:8px 12px 10px;text-align:center;font-size:11px;letter-spacing:.04em;opacity:.55;border-top:1px solid rgba(255,255,255,.08)}
+.rc::after{content:"Powered by PinaPOS";display:block;text-align:center;margin-top:8px;font-size:11px;opacity:.6}
+.content::after{content:"Powered by PinaPOS";display:block;text-align:center;margin-top:28px;font-size:12px;letter-spacing:.04em;color:var(--mut);opacity:.7}
+@media print{.content::after{display:none}}
