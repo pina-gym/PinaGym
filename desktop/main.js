@@ -99,6 +99,10 @@ function createWindow() {
   });
   win.on('page-title-updated', e => e.preventDefault());
   win.once('ready-to-show', () => { win.maximize(); win.show(); });
+  // kadang jendela belum tampil (mis. dibuka kembali oleh installer): periksa beberapa kali dan tampilkan paksa
+  [2000, 4000, 7000, 12000, 20000].forEach(ms => setTimeout(() => {
+    if (win && !win.isDestroyed() && !win.isVisible() && !win.isMinimized()) { win.maximize(); win.show(); win.focus(); }
+  }, ms));
   win.webContents.setWindowOpenHandler(({ url }) => { external(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith(ORIGIN + '/')) { e.preventDefault(); external(url); } });
   // F11 layar penuh; Ctrl + / - / 0 memperbesar tampilan

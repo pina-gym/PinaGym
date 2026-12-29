@@ -66,15 +66,19 @@ jobs:
           }
           # pembaruan dari dalam aplikasi: installer berjalan diam-diam lalu program terbuka lagi sendiri
           $setup = (Resolve-Path "desktop/dist/PinaGym-Setup-$env:VER.exe").Path
-          $p = Start-Process $exe.FullName -ArgumentList @("--smoke-test=$out", "--smoke-phase=3", "`"--smoke-installer=$setup`"") -PassThru
-          $null = $p.Handle
-          if (-not $p.WaitForExit(60000)) { $p.Kill(); throw 'Program tidak menutup diri saat memasang pembaruan' }
-          Get-Content (Join-Path $out 'result-3.json')
-          $lagi = $null
-          for ($i = 0; $i -lt 120 -and -not $lagi; $i++) { Start-Sleep 1; $lagi = Get-Process PinaGym -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -eq 'PinaGym' } }
-          if (-not $lagi) { Get-Process | Where-Object { $_.Name -like 'PinaGym*' } | Format-Table Name, MainWindowTitle; throw 'Program tidak terbuka lagi setelah pembaruan' }
-          Write-Host "Pembaruan terpasang dan program terbuka lagi setelah $i detik"
-          Get-Process PinaGym | Stop-Process -Force
+          $ulang = if ($env:GITHUB_REF -eq 'refs/heads/main') { 1 } else { 5 }
+          for ($k = 1; $k -le $ulang; $k++) {
+            $p = Start-Process $exe.FullName -ArgumentList @("--smoke-test=$out", "--smoke-phase=3", "`"--smoke-installer=$setup`"") -PassThru
+            $null = $p.Handle
+            if (-not $p.WaitForExit(60000)) { $p.Kill(); throw 'Program tidak menutup diri saat memasang pembaruan' }
+            if ($k -eq 1) { Get-Content (Join-Path $out 'result-3.json') }
+            $lagi = $null
+            for ($i = 0; $i -lt 120 -and -not $lagi; $i++) { Start-Sleep 1; $lagi = Get-Process PinaGym -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -eq 'PinaGym' } }
+            if (-not $lagi) { Get-CimInstance Win32_Process -Filter "Name like 'PinaGym%'" | Format-List ProcessId, ParentProcessId, CommandLine, CreationDate; throw 'Jendela program tidak muncul lagi setelah pembaruan' }
+            Write-Host "Ulangan ${k}: pembaruan terpasang dan jendela terbuka lagi setelah $i detik"
+            Get-Process PinaGym -ErrorAction SilentlyContinue | Stop-Process -Force
+            Start-Sleep 3
+          }
           if ($prn) {
             for ($i = 0; $i -lt 20 -and -not (Test-Path $file); $i++) { Start-Sleep 1 }
             if (-not (Test-Path $file)) { throw 'Struk tidak sampai ke printer uji' }
