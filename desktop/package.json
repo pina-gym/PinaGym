@@ -1,0 +1,36 @@
+{
+  "name": "pinagym-desktop",
+  "productName": "PinaGym",
+  "version": "1.0.0",
+  "description": "PinaGym untuk Windows",
+  "author": "PinaPOS",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "^43.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "id.pinagym.desktop",
+    "productName": "PinaGym",
+    "copyright": "Powered by PinaPOS",
+    "files": ["main.js", "preload.js", "backup.js", "serial.js", "smoke.js", "app/**/*"],
+    "directories": { "output": "dist", "buildResources": "build" },
+    "win": { "target": "nsis", "icon": "build/icon.png" },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": "always",
+      "shortcutName": "PinaGym",
+      "artifactName": "PinaGym-Setup-${version}.${ext}",
+      "deleteAppDataOnUninstall": false
+    },
+    "publish": null
+  }
+}

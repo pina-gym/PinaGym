@@ -1,0 +1,102 @@
+# Membangun installer Windows (.exe) PinaGym, memasang dan mengujinya, lalu menerbitkannya di halaman Releases.
+name: Build EXE PinaGym
+
+on:
+  push:
+    branches: [main, aplikasi]
+    paths: ['desktop/**', '*.js', '*.css', 'index.html', 'icons/**', 'fonts/**', 'alat-salin.sh', '.github/workflows/windows-exe.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  APP_VERSION_BASE: '1.0'
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Tentukan versi
+        shell: bash
+        run: echo "VER=$APP_VERSION_BASE.$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
+
+      - name: Salin aplikasi web ke dalam program
+        shell: bash
+        run: sh alat-salin.sh desktop/app
+
+      - name: Build installer
+        shell: bash
+        working-directory: desktop
+        run: |
+          npm install --no-audit --no-fund
+          npm version "$VER" --no-git-tag-version
+          npm run dist
+
+      - name: Uji hasil instalasi
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP 'smoke'
+          New-Item -ItemType Directory -Force $out | Out-Null
+          # printer uji yang menulis ke berkas, untuk memeriksa data struk yang benar-benar dikirim
+          $prn = ''; $file = Join-Path $out 'struk.prn'
+          try {
+            Add-PrinterDriver -Name 'Generic / Text Only' -ErrorAction Stop
+            Add-PrinterPort -Name $file -ErrorAction Stop
+            Add-Printer -Name 'Printer Uji' -DriverName 'Generic / Text Only' -PortName $file -ErrorAction Stop
+            $prn = 'Printer Uji'
+          } catch { Write-Host "::warning::Printer uji tidak bisa dibuat: $_" }
+          Start-Process "desktop/dist/PinaGym-Setup-$env:VER.exe" -ArgumentList '/S' -Wait
+          $exe = Get-ChildItem "$env:LOCALAPPDATA\Programs", "$env:ProgramFiles" -Recurse -Filter PinaGym.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $exe) { throw 'PinaGym.exe tidak ditemukan setelah instalasi' }
+          Write-Host "Terpasang di $($exe.FullName)"
+          foreach ($n in 1, 2) {
+            $a = @("--smoke-test=$out", "--smoke-phase=$n")
+            if ($prn) { $a += "`"--smoke-printer=$prn`"" }
+            $p = Start-Process $exe.FullName -ArgumentList $a -PassThru
+            $null = $p.Handle
+            if (-not $p.WaitForExit(150000)) { $p.Kill(); throw "Uji tahap $n tidak selesai" }
+            Get-Content (Join-Path $out "result-$n.json") -ErrorAction SilentlyContinue
+            if ($p.ExitCode -ne 0) { throw "Uji tahap $n gagal (kode $($p.ExitCode))" }
+          }
+          if ($prn) {
+            for ($i = 0; $i -lt 20 -and -not (Test-Path $file); $i++) { Start-Sleep 1 }
+            if (-not (Test-Path $file)) { throw 'Struk tidak sampai ke printer uji' }
+            $t = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes($file)); Write-Host $t
+            if ($t -notmatch 'Uji Gym' -or $t -notmatch 'TOTAL') { throw 'Isi struk tidak sesuai' }
+          }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: uji-EXE-${{ env.VER }}
+          path: |
+            ${{ runner.temp }}/smoke/*.png
+            ${{ runner.temp }}/smoke/*.json
+            ${{ runner.temp }}/smoke/*.prn
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EXE-${{ env.VER }}
+          path: desktop/dist/PinaGym-Setup-${{ env.VER }}.exe
+
+      - name: Terbitkan di Releases
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: windows-v${{ env.VER }}
+          name: PinaGym ${{ env.VER }} (Windows)
+          target_commitish: ${{ github.sha }}
+          make_latest: false
+          body: |
+            PinaGym untuk Windows 10/11 (64-bit). Bisa dipakai tanpa internet.
+            Pasang: unduh berkas .exe di bawah lalu jalankan. Installer belum bertanda tangan digital,
+            jadi bila muncul "Windows protected your PC", klik **More info** lalu **Run anyway**.
+            Memperbarui: jalankan installer versi baru di atas versi lama, data tetap ada.
+          files: desktop/dist/PinaGym-Setup-${{ env.VER }}.exe

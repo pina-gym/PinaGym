@@ -78,7 +78,7 @@ addEventListener('appinstalled',()=>{window._ip=null;render()});
 function installApp(){const e=window._ip;if(!e)return;e.prompt();e.userChoice.finally(()=>{window._ip=null;render()})}
 ['online','offline'].forEach(ev=>addEventListener(ev,()=>{const n=$('#net');if(n){n.textContent=navigator.onLine?'Online':'Offline';n.className='bd '+(navigator.onLine?'b-ok':'b-warn')}}));
 
-const APPV='v49';
+const APPV='v50';
 const trainerOf=u=>u&&u.tid?S.trainers.find(t=>t.id===u.tid):null;
 const eff=()=>S.rolePerms[S.user.role];
 const can=p=>{const e=eff();return[].concat(p).some(x=>e.has(x))};
@@ -232,5 +232,5 @@ addEventListener('DOMContentLoaded',()=>(async()=>{let d=null;try{d=JSON.parse(K
  if(d&&Array.isArray(d.users))hydrate(d);else{seedData();await seedUsers();persist()}
  if(!S.users.some(u=>u.role==='admin'&&u.on&&u.ph)){S.users=S.users.filter(u=>u.username!=='admin');S.users.unshift({id:'admin',name:'Administrator',username:'admin',role:'admin',on:1});await seedUsers();log('admin_dibuat_ulang');persist()}
  restoreSession();render();startIdle();
- if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+ if('serviceWorker' in navigator&&!window.PinaGymAndroid&&!window.PinaDesktop)navigator.serviceWorker.register('sw.js').catch(()=>{});
 })());

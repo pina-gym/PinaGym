@@ -92,7 +92,7 @@ async function serAuto(){try{if('serial'in navigator){const ps=await navigator.s
 
 /* ---- kamera ---- */
 const cam={on:false,stream:null,timer:0,det:null,canvas:null,err:''};
-async function loadJsQR(){if(window.jsQR)return true;return new Promise(r=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';s.onload=()=>r(!!window.jsQR);s.onerror=()=>r(false);document.head.appendChild(s)})}
+async function loadJsQR(){if(window.jsQR)return true;return new Promise(r=>{const s=document.createElement('script');s.src='jsqr.js';s.onload=()=>r(!!window.jsQR);s.onerror=()=>r(false);document.head.appendChild(s)})}
 /* jendela kamera: bisa digeser ke mana saja dan dikecilkan; posisi diingat */
 function campInit(box){const K='pinagym.camp';let st={};try{st=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
  const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
@@ -109,7 +109,7 @@ async function camStart(){
  try{cam.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:sget().facing||'environment'},width:{ideal:1280}},audio:false})}
  catch(e){cam.err='Kamera ditolak atau tidak ada: '+(e.message||e.name);uiRefresh();return false}
  if('BarcodeDetector' in window){try{cam.det=new BarcodeDetector({formats:['qr_code','ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf']})}catch(e){cam.det=null}}
- if(!cam.det&&!(await loadJsQR())){cam.err='Browser tidak punya pembaca QR bawaan dan pustaka cadangan gagal dimuat (butuh internet sekali). Pakai scanner USB/Bluetooth.';camStop();uiRefresh();return false}
+ if(!cam.det&&!(await loadJsQR())){cam.err='Browser tidak punya pembaca QR bawaan dan pembaca cadangan gagal dimuat (tutup lalu buka lagi aplikasinya). Pakai scanner USB/Bluetooth.';camStop();uiRefresh();return false}
  let box=document.getElementById('camp');if(!box){box=document.createElement('div');box.id='camp';box.innerHTML='<video playsinline muted autoplay></video><button class="ci-x" data-a="camoff" aria-label="Matikan kamera">×</button><button class="ci-m" type="button" aria-label="Kecilkan kamera">–</button><small>Kamera check-in aktif · geser untuk memindah</small>';document.body.appendChild(box);campInit(box)}
  const v=box.querySelector('video');v.srcObject=cam.stream;await v.play().catch(()=>{});cam.on=true;sset({cam:1});
  cam.timer=setInterval(async()=>{if(!cam.on||v.readyState<2||!canScan())return;
@@ -132,7 +132,7 @@ function showScanPanel(){
  <div class="card" style="margin:0 0 10px"><b>Kamera</b> ${cam.on?badge(['Aktif','b-ok']):badge(['Mati','b-gray'])}
   ${cam.err?`<div class="note" style="background:var(--err-bg);color:var(--err);margin:6px 0">${esc(cam.err)}</div>`:''}
   <p class="pill" style="margin:6px 0">${cam.on?'<button class="btn sm red" data-a="camoff">Matikan kamera</button>':'<button class="btn sm" data-a="camon">Nyalakan kamera</button>'}<select data-ch="camface" aria-label="Kamera"><option value="environment"${sp.facing!=='user'?' selected':''}>Kamera belakang</option><option value="user"${sp.facing==='user'?' selected':''}>Kamera depan</option></select></p>
-  <p class="mut" style="margin:0">Kamera tetap aktif di semua menu selama aplikasi terbuka. ${'BarcodeDetector'in window?'Pembaca QR bawaan browser dipakai.':'Browser ini tidak punya pembaca QR bawaan: pustaka jsQR dimuat dari internet saat pertama dipakai.'}</p></div>
+  <p class="mut" style="margin:0">Kamera tetap aktif di semua menu selama aplikasi terbuka. ${'BarcodeDetector'in window?'Pembaca QR bawaan browser dipakai.':'Pembaca QR bawaan aplikasi dipakai.'}</p></div>
  <label class="pm"><input type="checkbox" data-ch="scanmute"${sp.mute?' checked':''}><span>Matikan bunyi bip</span></label>
  <p class="mut">Scan terakhir: ${L?`<b>${esc(L.code)}</b> lewat ${L.src==='keyboard'?'scanner keyboard':L.src==='camera'?'kamera':L.src==='serial'?'scanner serial':'ketik manual'} pukul ${L.at}`:'belum ada'}</p>
  <p style="text-align:right;margin:0"><button class="btn ghost" data-a="mclose">Tutup</button></p></div>`)}

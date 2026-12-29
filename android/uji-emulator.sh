@@ -1,0 +1,33 @@
+#!/bin/sh
+# Uji singkat APK di emulator: terpasang, terbuka, bisa masuk, data tersimpan setelah ditutup.
+set -e
+mkdir -p uji-apk
+P=id.pinagym.app
+layar() { adb exec-out screencap -p > "uji-apk/$1.png"; }
+dump() { adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1 || true; adb shell cat /sdcard/u.xml 2>/dev/null > uji-apk/u.xml || true; }
+tunggu() { i=0; while [ $i -lt 30 ]; do dump; if grep -q "$1" uji-apk/u.xml; then echo "ada: $1"; return 0; fi; i=$((i+1)); sleep 2; done; echo "TIDAK MUNCUL: $1"; layar gagal; adb logcat -d | grep -iE "AndroidRuntime|chromium|pinagym" | tail -40; exit 1; }
+adb install -r "$1"
+adb logcat -c
+adb shell am start -W -n $P/.MainActivity
+tunggu "Masuk"
+layar 1-masuk
+# posisi kolom diambil dari layar, lalu diisi seperti pengguna
+python3 - <<'PY' > uji-apk/pos.txt
+import re
+s = open('uji-apk/u.xml', encoding='utf-8').read()
+e = [tuple(map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n).groups())) for n in re.findall(r'<node[^>]*class="android\.widget\.EditText"[^>]*>', s)]
+print(*[f"{(a+c)//2} {(b+d)//2}" for a, b, c, d in e[:2]], sep='\n')
+PY
+cat uji-apk/pos.txt
+U=$(sed -n 1p uji-apk/pos.txt); W=$(sed -n 2p uji-apk/pos.txt)
+adb shell input tap $U; sleep 1; adb shell input text admin
+adb shell input tap $W; sleep 1; adb shell input text admin123; adb shell input keyevent 66
+tunggu "Uang masuk hari ini"
+sleep 3; layar 2-hari-ini
+adb shell am force-stop $P; sleep 1
+adb shell am start -W -n $P/.MainActivity
+tunggu "Masuk\|Uang masuk hari ini"
+sleep 2; layar 3-buka-lagi
+if adb logcat -d | grep -E "FATAL EXCEPTION" -A8 | grep -q "$P"; then echo "Aplikasi berhenti sendiri"; adb logcat -d | grep -A20 "FATAL EXCEPTION"; exit 1; fi
+rm -f uji-apk/u.xml uji-apk/pos.txt
+echo "Uji emulator lulus"

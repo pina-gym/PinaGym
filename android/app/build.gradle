@@ -1,0 +1,53 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'id.pinagym.app'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'id.pinagym.app'
+        minSdk 24
+        targetSdk 35
+        // Nomor versi otomatis dari GitHub Actions: <APP_VERSION_BASE>.<nomor build>, mis. 1.0.3
+        versionCode Math.max((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger(), 1)
+        versionName "${System.getenv('APP_VERSION_BASE') ?: '1.0'}.${System.getenv('GITHUB_RUN_NUMBER') ?: '0'}"
+    }
+
+    // Tanda tangan tetap (dari GitHub Secrets) supaya APK baru bisa dipasang di atas APK lama tanpa menghapus data.
+    // Bila rahasia belum diisi, build tetap jalan dengan kunci debug (hanya untuk uji coba).
+    def ksFile = System.getenv('PINAGYM_KEYSTORE_FILE')
+    signingConfigs {
+        pinagym {
+            if (ksFile) {
+                storeFile file(ksFile)
+                storePassword System.getenv('PINAGYM_KEY_PASSWORD')
+                keyAlias 'pinagym'
+                keyPassword System.getenv('PINAGYM_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig ksFile ? signingConfigs.pinagym : signingConfigs.debug
+        }
+    }
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+    buildFeatures {
+        buildConfig true
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.11.0'
+    implementation 'androidx.core:core:1.12.0'
+}

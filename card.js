@@ -6,7 +6,17 @@ const xe=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 
 const LOGO=()=>typeof S!=='undefined'&&S.settings&&S.settings.logo||'';
 const BOX=()=>!!(S.settings&&S.settings.logo_box);
-const LOGOP=()=>{const s=S.settings;return BOX()?(s.logo_j||s.logo):(s.logo_c||s.logo_j||s.logo)}; // versi JPEG untuk PDF
+/* warna kartu mengikuti tema aplikasi: a,b latar (selalu gelap supaya tulisan putih terbaca), x aksen, m tulisan redup */
+function warna(){const h=typeof themeHex==='function'?themeHex():'#465a6c';if(typeof temaPina==='function'&&temaPina())return{a:'#131417',b:'#2c3238',x:'#c8ff00',m:'#a9b0b6'};
+ const c=hex2(h),K=[10,13,19],W3=[255,255,255];let a=mixc(c,K,.8),b=mixc(c,K,.55);for(let i=0;i<12&&kontras(b,W3)<8;i++)b=mixc(b,K,.12);
+ let x=c;for(let i=0;i<24&&kontras(x,b)<4.6;i++)x=mixc(x,W3,.12);let m=mixc(W3,b,.42);for(let i=0;i<12&&kontras(m,b)<4.6;i++)m=mixc(m,W3,.12);
+ return{a:toHex(a),b:toHex(b),x:toHex(x),m:toHex(m)}}
+const rg=h=>hex2(h).map(v=>(v/255).toFixed(3)).join(' ');
+/* logo JPEG untuk PDF, latarnya disamakan dengan warna kartu; disiapkan lebih dulu karena memuat gambar tidak seketika */
+let LP={k:'',d:''};
+function siapkan(){const u=LOGO();if(!u||BOX())return;const a=warna().a,k=a+u.length+u.slice(-40);if(LP.k===k)return;LP={k,d:''};
+ const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.fillStyle=a;g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0);if(LP.k===k)LP.d=c.toDataURL('image/jpeg',.92)}catch(e){}};im.src=u}
+const LOGOP=()=>{const s=S.settings;return BOX()?(s.logo_j||s.logo):(LP.d||s.logo_c||s.logo_j||s.logo)}; // versi JPEG untuk PDF
 function jpg(u){try{const b=atob(String(u).split(',')[1]||'');let i=2,w=0,h=0,c=3;while(i<b.length){if(b.charCodeAt(i)!==255){i++;continue}const mk=b.charCodeAt(i+1);if(mk>=0xc0&&mk<=0xc2){h=b.charCodeAt(i+5)*256+b.charCodeAt(i+6);w=b.charCodeAt(i+7)*256+b.charCodeAt(i+8);c=b.charCodeAt(i+9);break}i+=2+b.charCodeAt(i+2)*256+b.charCodeAt(i+3)}return w&&h?{bin:b,w,h,c}:null}catch(e){return null}}
 const LB={x:W-56-132,y:34,s:132}; // kotak putih logo di kartu
 /* lebar huruf Helvetica/Arial (per 1000) supaya teks panjang bisa diukur sama persis di layar dan PDF */
@@ -30,18 +40,18 @@ function tata(m,o,qx){
 function svg(m,o){ // o: {gym,pkg,end,status}
  const q=QR.matrix(m.code,'M'),n=q.length,cell=Math.floor(250/(n+2)),qs=cell*(n+2),qx=W-qs-56,qy=H-qs-56;
  let mods='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q[r][c])mods+=`M${qx+(c+1)*cell} ${qy+(r+1)*cell}h${cell}v${cell}h-${cell}z`;
- const tt=tata(m,o,qx),tx=(a,b)=>`<text x="${a[0]}" y="${a[1]}" font-family="Arial,Helvetica,sans-serif" font-size="${a[2]}"${b?' font-weight="700"':''} fill="#fff">${xe(a[3])}</text>`;
+ const C=warna(),tt=tata(m,o,qx),tx=(a,b)=>`<text x="${a[0]}" y="${a[1]}" font-family="Arial,Helvetica,sans-serif" font-size="${a[2]}"${b?' font-weight="700"':''} fill="#fff">${xe(a[3])}</text>`;
  return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="mcard" role="img" aria-label="Kartu member ${xe(m.name)}">
-<defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f172a"/><stop offset="1" stop-color="#1e3a5f"/></linearGradient></defs>
-<rect width="${W}" height="${H}" rx="34" fill="url(#cg)"/><rect x="0" y="0" width="14" height="${H}" fill="#f59e0b"/>
+<defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C.a}"/><stop offset="1" stop-color="${C.b}"/></linearGradient></defs>
+<rect width="${W}" height="${H}" rx="34" fill="url(#cg)"/><rect x="0" y="0" width="14" height="${H}" fill="${C.x}"/>
 ${tt.gym.map(a=>tx(a,1)).join('')}
-<text x="56" y="${tt.sub}" font-family="Arial,Helvetica,sans-serif" font-size="22" fill="#94a3b8" letter-spacing="3">KARTU MEMBER</text>
+<text x="56" y="${tt.sub}" font-family="Arial,Helvetica,sans-serif" font-size="22" fill="${C.m}" letter-spacing="3">KARTU MEMBER</text>
 ${tt.nama.map(a=>tx(a,1)).join('')}
-<text x="56" y="${H-30}" font-family="Arial,Helvetica,sans-serif" font-size="17" fill="#64748b">Powered by PinaPOS</text>
-<text x="56" y="318" font-family="Courier New,monospace" font-size="38" font-weight="700" fill="#f59e0b">${xe(m.code)}</text>
-<text x="56" y="400" font-family="Arial,Helvetica,sans-serif" font-size="22" fill="#94a3b8">PAKET</text>${tx(tt.pkg)}
-<text x="300" y="400" font-family="Arial,Helvetica,sans-serif" font-size="22" fill="#94a3b8">BERLAKU S/D</text>${tx(tt.end)}
-<rect x="${qx}" y="${qy}" width="${qs}" height="${qs}" rx="12" fill="#fff"/><path d="${mods}" fill="#0f172a"/>${LOGO()?`${BOX()?`<rect x="${LB.x}" y="${LB.y}" width="${LB.s}" height="${LB.s}" rx="16" fill="#fff"/>`:''}<image href="${LOGO()}" x="${LB.x+8}" y="${LB.y+8}" width="${LB.s-16}" height="${LB.s-16}" preserveAspectRatio="xMidYMid meet"/>`:''}</svg>`}
+<text x="56" y="${H-30}" font-family="Arial,Helvetica,sans-serif" font-size="17" fill="${C.m}">Powered by PinaPOS</text>
+<text x="56" y="318" font-family="Courier New,monospace" font-size="38" font-weight="700" fill="${C.x}">${xe(m.code)}</text>
+<text x="56" y="400" font-family="Arial,Helvetica,sans-serif" font-size="22" fill="${C.m}">PAKET</text>${tx(tt.pkg)}
+<text x="300" y="400" font-family="Arial,Helvetica,sans-serif" font-size="22" fill="${C.m}">BERLAKU S/D</text>${tx(tt.end)}
+<rect x="${qx}" y="${qy}" width="${qs}" height="${qs}" rx="12" fill="#fff"/><path d="${mods}" fill="${C.a}"/>${LOGO()?`${BOX()?`<rect x="${LB.x}" y="${LB.y}" width="${LB.s}" height="${LB.s}" rx="16" fill="#fff"/>`:''}<image href="${LOGO()}" x="${LB.x+8}" y="${LB.y+8}" width="${LB.s-16}" height="${LB.s-16}" preserveAspectRatio="xMidYMid meet"/>`:''}</svg>`}
 
 /* isi halaman kartu (satuan poin, titik asal kiri-bawah kartu 85,6 x 54 mm) */
 const PK=72/25.4,CPW=85.6*PK,CPH=54*PK;
@@ -49,13 +59,13 @@ function pcontent(m,o){
  const pw=CPW,ph=CPH,s=pw/W;
  const X=x=>(x*s).toFixed(2),Y=y=>((H-y)*s).toFixed(2),L=v=>(v*s).toFixed(2);
  const q=QR.matrix(m.code,'M'),n=q.length,cell=Math.floor(250/(n+2)),qs=cell*(n+2),qx=W-qs-56,qy=H-qs-56;
- let c='';
- c+=`0.059 0.090 0.165 rg 0 0 ${pw.toFixed(2)} ${ph.toFixed(2)} re f\n0.961 0.620 0.043 rg 0 0 ${L(14)} ${ph.toFixed(2)} re f\n`;
+ const C=warna();let c='';
+ c+=`${rg(C.a)} rg 0 0 ${pw.toFixed(2)} ${ph.toFixed(2)} re f\n${rg(C.x)} rg 0 0 ${L(14)} ${ph.toFixed(2)} re f\n`;
  const T=(x,y,size,font,rgb,t)=>`BT /${font} ${(size*s).toFixed(2)} Tf ${rgb} rg ${X(x)} ${Y(y)} Td (${lat(t).replace(/[\\()]/g,'\\$&')}) Tj ET\n`;
  const tt=tata(m,o,qx),tx=(a,f)=>T(a[0],a[1],a[2],f,'1 1 1',a[3]);
- c+=tt.gym.map(a=>tx(a,'F2')).join('')+T(56,tt.sub,22,'F1','0.58 0.64 0.72','KARTU MEMBER')+tt.nama.map(a=>tx(a,'F2')).join('')+T(56,318,38,'F2','0.961 0.620 0.043',m.code)
-  +T(56,400,22,'F1','0.58 0.64 0.72','PAKET')+tx(tt.pkg,'F1')+T(56,H-30,17,'F1','0.39 0.45 0.55','Powered by PinaPOS')+T(300,400,22,'F1','0.58 0.64 0.72','BERLAKU S/D')+tx(tt.end,'F1');
- c+=`1 1 1 rg ${X(qx)} ${Y(qy+qs)} ${L(qs)} ${L(qs)} re f\n0.059 0.090 0.165 rg\n`;
+ c+=tt.gym.map(a=>tx(a,'F2')).join('')+T(56,tt.sub,22,'F1',rg(C.m),'KARTU MEMBER')+tt.nama.map(a=>tx(a,'F2')).join('')+T(56,318,38,'F2',rg(C.x),m.code)
+  +T(56,400,22,'F1',rg(C.m),'PAKET')+tx(tt.pkg,'F1')+T(56,H-30,17,'F1',rg(C.m),'Powered by PinaPOS')+T(300,400,22,'F1',rg(C.m),'BERLAKU S/D')+tx(tt.end,'F1');
+ c+=`1 1 1 rg ${X(qx)} ${Y(qy+qs)} ${L(qs)} ${L(qs)} re f\n${rg(C.a)} rg\n`;
  for(let r=0;r<n;r++)for(let cc=0;cc<n;cc++)if(q[r][cc])c+=`${X(qx+(cc+1)*cell)} ${Y(qy+(r+2)*cell)} ${L(cell)} ${L(cell)} re f\n`;
  const lg=LOGO()?jpg(LOGOP()):null;
  if(lg){const bs=LB.s-16,f=Math.min(bs/lg.w,bs/lg.h),dw=lg.w*f,dh=lg.h*f,cx=LB.x+LB.s/2,cy=LB.y+LB.s/2;
@@ -103,4 +113,4 @@ async function share(m,o,text,waUrl){
  catch(e){if(e&&e.name==='AbortError')return'cancel'}
  download(b,name);if(waUrl)openWa(waUrl);return'download'}
 
-return{svg,pdf,sheetPdf,print,download,share,jpg,SHEET}})();
+return{warna,siapkan,svg,pdf,sheetPdf,print,download,share,jpg,SHEET}})();

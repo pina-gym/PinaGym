@@ -1,4 +1,7 @@
 /* tampil.css: tampilan v45, dimuat setelah app.css. Warna datang dari tema (ui.js: palette). */
+@font-face{font-family:'Plus Jakarta Sans';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/pjs-500.woff2) format('woff2')}
+@font-face{font-family:'Plus Jakarta Sans';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/pjs-600.woff2) format('woff2')}
+@font-face{font-family:'Plus Jakarta Sans';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/pjs-700.woff2) format('woff2')}
 :root{--brand:#465a6c;--brand-d:#465a6c;--brand-soft:#e9ebed;--brand-ink:#fff;--head:#465a6c;--head-ink:#fff;--bg:#f8f9fa;--surface:#fff;--line:#eee9dc;--ink:#29261f;--mut:#625f57;
 --ok:#34543f;--ok-bg:#e2ebe4;--warn:#7b4016;--warn-bg:#f7dfcb;--err:#8f3a30;--err-bg:#f3dfdb;--info:#3b4f63;--info-bg:#e4eaef;
 --f-body:'Plus Jakarta Sans','Segoe UI',Roboto,sans-serif;--f-head:'Plus Jakarta Sans','Segoe UI',Roboto,sans-serif;--naik:0 6px 20px rgba(30,34,40,.1)}
@@ -148,3 +151,5 @@ input[type=file]{width:100%;padding:10px}.form>*,.fl>*{min-width:0}.form{grid-te
 .t-pina .pgm .p1{fill:#c8ff00;opacity:1}.t-pina .pgm .p2{fill:#fff}.t-pina .pgm .p3{fill:#c4c5c8;opacity:1}
 .t-pina .lbox>.pgm{width:156px;padding:14px;border-radius:16px;background:#131417}.t-pina .sbr .pgm{width:66px;padding:7px 6px;border-radius:10px;background:#1f2428}
 .cth.pina{background:#131417!important}.cth.pina i{background:#282d32!important}.cth.pina em{background:#3a4147}
+/* daftar printer di aplikasi Android dan Windows */
+.natp{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;margin:0 0 6px;padding:11px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer}.natp small{color:var(--mut);flex:none}.natp.on{border-color:var(--brand);background:var(--brand-soft)}

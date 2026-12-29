@@ -192,7 +192,7 @@ function applyTheme(){
  const css=`:root{${p.L}}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){${p.D}}}:root[data-theme="dark"]{${p.D}}`;if(st.textContent!==css)st.textContent=css;
  const dark=m==='dark'||(m==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches);
  const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=dark?p.headD:p.head}
-{const _rv=renderView;renderView=function(){applyTheme();return _rv.apply(this,arguments)}}
+{const _rv=renderView;renderView=function(){applyTheme();try{Card.siapkan()}catch(e){}return _rv.apply(this,arguments)}}
 const autoOn=()=>{const v=S.settings.auto_wa;return!(v===0||v==='0'||v===false)};
 const _sys=P.system;
 P.system=()=>_sys()+`<div class="card"><h2>Tampilan</h2><p class="mut">Warna aplikasi dan mode terang atau gelap.</p><button class="btn ghost" data-a="go" data-v="theme">Buka Tema Warna</button></div>

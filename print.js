@@ -27,7 +27,7 @@ function testLines(pp){const w=PAPERS[pp].w;const L=[{t:asc(S.settings.gym_name)
 const Prn=(()=>{
  const K='pinagym.prn',get=()=>{try{return JSON.parse(localStorage.getItem(K)||'{}')}catch(e){return{}}},set=o=>{try{localStorage.setItem(K,JSON.stringify({...get(),...o}))}catch(e){}};
  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
- const st={type:'',name:'',ready:false,err:''};let tx=null; // tx: async bytes => void
+ const st={type:'',name:'',ready:false,err:''},ext={re:null};let tx=null; // tx: async bytes => void
  const BTS=['000018f0-0000-1000-8000-00805f9b34fb','0000ff00-0000-1000-8000-00805f9b34fb','49535343-fe7d-4ae5-8fa9-9fafd205e455','e7810a71-73ae-499d-8c15-faa9aef0c3f2','0000ffe0-0000-1000-8000-00805f9b34fb','0000fee7-0000-1000-8000-00805f9b34fb','000018f1-0000-1000-8000-00805f9b34fb','0000ae30-0000-1000-8000-00805f9b34fb'];
  const sup={bt:!!navigator.bluetooth,usb:!!navigator.usb,serial:!!navigator.serial,rawbt:/Android/i.test(navigator.userAgent)};
  const ok=(type,name,fn)=>{tx=fn;st.type=type;st.name=name;st.ready=true;st.err='';set({type,name})};
@@ -47,7 +47,8 @@ const Prn=(()=>{
  async function serConnect(baud){try{await serOpen(await navigator.serial.requestPort(),baud)}catch(e){fail(e)}}
  function rawbt(){st.type='rawbt';st.name='RawBT (Bluetooth klasik)';st.ready=true;st.err='';tx=async b=>{let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));location.href='intent:base64,'+btoa(s)+'#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;'};set({type:'rawbt',name:st.name})}
  async function reconnect(){const s=get();if(st.ready)return true;
-  try{if(s.type==='usb'&&sup.usb){const ds=await navigator.usb.getDevices();const d=ds.find(x=>x.vendorId===s.vid&&x.productId===s.pid)||ds[0];if(d){await usbOpen(d);return true}}
+  try{if(ext.re&&await ext.re(s))return true;
+   if(s.type==='usb'&&sup.usb){const ds=await navigator.usb.getDevices();const d=ds.find(x=>x.vendorId===s.vid&&x.productId===s.pid)||ds[0];if(d){await usbOpen(d);return true}}
    else if(s.type==='serial'&&sup.serial){const ps=await navigator.serial.getPorts();if(ps[0]){await serOpen(ps[0],s.baud);return true}}
    else if(s.type==='bt'&&sup.bt&&navigator.bluetooth.getDevices){const ds=await navigator.bluetooth.getDevices();if(ds[0]){/* butuh gesture untuk watchAdvertisements; coba langsung */await btFromDevice(ds[0]);return true}}
    else if(s.type==='rawbt'&&sup.rawbt){rawbt();return true}}catch(e){}
@@ -56,7 +57,7 @@ const Prn=(()=>{
   if(!ch)throw new Error('tidak ada jalur tulis');ok('bt',dev.name||'Printer Bluetooth',async b=>{if(!dev.gatt.connected)await dev.gatt.connect();for(let i=0;i<b.length;i+=100){const part=b.slice(i,i+100);if(ch.properties.writeWithoutResponse&&ch.writeValueWithoutResponse)await ch.writeValueWithoutResponse(part);else await ch.writeValue(part);await sleep(25)}})}
  async function send(bytes){if(!st.ready&&!(await reconnect()))throw new Error('Printer belum terhubung');try{await tx(bytes)}catch(e){st.ready=false;tx=null;throw e}}
  async function disconnect(){tx=null;st.ready=false;st.type='';st.name='';set({type:'',name:''})}
- return{st,sup,get,set,btConnect,usbConnect,serConnect,rawbt,reconnect,send,disconnect}})();
+ return{st,sup,ext,pakai:ok,get,set,btConnect,usbConnect,serConnect,rawbt,reconnect,send,disconnect}})();
 
 /* ---- cetak ---- */
 function printBrowser(t){const pp=paperNow(),d=rcData(t),L=rcLines(d,PAPERS[pp].w);
