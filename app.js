@@ -78,7 +78,7 @@ addEventListener('appinstalled',()=>{window._ip=null;render()});
 function installApp(){const e=window._ip;if(!e)return;e.prompt();e.userChoice.finally(()=>{window._ip=null;render()})}
 ['online','offline'].forEach(ev=>addEventListener(ev,()=>{const n=$('#net');if(n){n.textContent=navigator.onLine?'Online':'Offline';n.className='bd '+(navigator.onLine?'b-ok':'b-warn')}}));
 
-const APPV='v46';
+const APPV='v47';
 const trainerOf=u=>u&&u.tid?S.trainers.find(t=>t.id===u.tid):null;
 const eff=()=>S.rolePerms[S.user.role];
 const can=p=>{const e=eff();return[].concat(p).some(x=>e.has(x))};
@@ -153,14 +153,14 @@ const allowed=k=>{const m=MENU.find(x=>x[0]===k);if(m&&k==='security'&&S.user&&S
 function render(){renderView();persist()}
 function renderView(){
  const root=$('#root');
- if(!S.user){const hint=S.users.some(u=>u.def&&u.on);root.innerHTML=`<div class="login"><form class="lbox" data-f="login"><div class="brand" style="padding:0 0 14px"><b>P</b>${esc(S.settings.gym_name)}</div><h1>Masuk</h1>${S.msg?`<div class="note" style="background:var(--err-bg);color:var(--err)">${esc(S.msg)}</div>`:''}<div class="form"><label>Username<input name="username" autocomplete="username" required autofocus></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button class="btn">Masuk</button><button type="button" class="btn ghost" data-a="forgot">Lupa password?</button>${window._ip?'<button type="button" class="btn ghost" data-a="install">Pasang aplikasi</button>':''}</div></form></div>`;S.msg='';return}
+ if(!S.user){const hint=S.users.some(u=>u.def&&u.on);root.innerHTML=`<div class="login"><form class="lbox" data-f="login">${LG()?"":PGM()}<div class="brand" style="padding:0 0 14px"><b>P</b>${esc(S.settings.gym_name)}</div><h1>Masuk</h1>${S.msg?`<div class="note" style="background:var(--err-bg);color:var(--err)">${esc(S.msg)}</div>`:''}<div class="form"><label>Username<input name="username" autocomplete="username" required autofocus></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button class="btn">Masuk</button><button type="button" class="btn ghost" data-a="forgot">Lupa password?</button>${window._ip?'<button type="button" class="btn ghost" data-a="install">Pasang aplikasi</button>':''}</div></form></div>`;S.msg='';return}
  if(S.page==='lain'&&lebarL()){S.page='dashboard';try{history.replaceState(null,'',location.pathname+'#dashboard')}catch(e){}} /* grid menu hanya untuk HP; di layar lebar menunya di samping */
  const k=S.page,pg=P[k]||P.dashboard,m=MENU.find(x=>x[0]===k)||MENU[0];
  const body=allowed(k)?safePage(pg):deny();
  const tabs=mainTabs(),inTab=tabs.some(t=>t[0]===k),T=allowed(k)?esc(m[1]):'Akses Ditolak';
  const btn=(t,c)=>`<button class="${t[0]===k||(!inTab&&t[0]==='lain')?'on':''}" data-a="go" data-v="${t[0]}"${t[0]===k?' aria-current="page"':''}>${c?ico(t[2]):''}<span>${t[1]}</span></button>`;
  const sn=document.querySelector('.side nav'),sy=sn?sn.scrollTop:-1;
- root.innerHTML=`<div class="app">${sisiMenu(k)}<div class="main"><header class="top"><div class="topin">${LG()?`<span class="lgt${inTab?"":" sub"}"><img src="${LG()}" alt="Logo ${esc(S.settings.gym_name)}"></span>`:""}<div class="brand"><b>P</b><span>${esc(S.settings.gym_name)}</span></div>${inTab?'':`<button class="hb" data-a="go" data-v="lain" aria-label="Kembali ke Lainnya">${ico('back')}</button>`}<h1>${T}</h1><div class="acts">${window._ip?'<button class="btn ghost sm" data-a="install">Pasang</button>':''}<span class="bd ${navigator.onLine?'b-ok':'b-warn'}" id="net">${navigator.onLine?'Online':'Offline'}</span><div class="who"><b>${esc(S.user.name)}</b><small>${ROLES[S.user.role]}</small></div><button class="btn ghost sm keluar" data-a="logout">Keluar</button></div></div></header>
+ root.innerHTML=`<div class="app">${sisiMenu(k)}<div class="main"><header class="top"><div class="topin">${LG()?`<span class="lgt${inTab?"":" sub"}"><img src="${LG()}" alt="Logo ${esc(S.settings.gym_name)}"></span>`:`<span class="lgt tnd${inTab?"":" sub"}">${PGM()}</span>`}<div class="brand"><b>P</b><span>${esc(S.settings.gym_name)}</span></div>${inTab?'':`<button class="hb" data-a="go" data-v="lain" aria-label="Kembali ke Lainnya">${ico('back')}</button>`}<h1>${T}</h1><div class="acts">${window._ip?'<button class="btn ghost sm" data-a="install">Pasang</button>':''}<span class="bd ${navigator.onLine?'b-ok':'b-warn'}" id="net">${navigator.onLine?'Online':'Offline'}</span><div class="who"><b>${esc(S.user.name)}</b><small>${ROLES[S.user.role]}</small></div><button class="btn ghost sm keluar" data-a="logout">Keluar</button></div></div></header>
  <main class="content">${body}</main></div></div>
  <nav class="bottom" aria-label="Menu utama">${tabs.map(t=>btn(t,1)).join('')}</nav>`;
  const nn=document.querySelector('.side nav');if(nn){if(sy>0)nn.scrollTop=sy;const o=nn.querySelector('.on');if(o){const a=o.offsetTop-nn.offsetTop,h=nn.clientHeight;if(a<nn.scrollTop||a+o.offsetHeight>nn.scrollTop+h)nn.scrollTop=a-h/2}}

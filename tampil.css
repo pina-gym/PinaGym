@@ -138,3 +138,9 @@ input[type=file]{width:100%;padding:10px}.form>*,.fl>*{min-width:0}.form{grid-te
 .top .brand,.top .lgt,.top .topin>.hb{display:none}.top h1{display:block;order:0;flex:1;margin:0;font-size:21px;font-weight:700}
 .paybar{right:max(28px,calc((100vw - 232px - 1224px)/2))}
 }
+
+/* tanda PinaGym, warna mengikuti tema */
+.pgm{display:block;flex:none;width:58px;height:auto}.pgm .p1{fill:var(--brand-d)}.pgm .p2{fill:var(--ink)}.pgm .p3{fill:var(--mut)}
+.lgt.tnd,.sbr .lgt.tnd{padding:0;background:none;max-width:none}
+.top .pgm .p1{fill:var(--head-ink);opacity:.62}.top .pgm .p2{fill:var(--head-ink)}.top .pgm .p3{fill:var(--head-ink);opacity:.72}
+.lbox>.pgm{width:128px;margin:0 0 14px}
