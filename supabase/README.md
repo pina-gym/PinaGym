@@ -1,15 +1,16 @@
-# Supabase: backup PinaGym
+# Database PinaGym: kode sambung
 
-Supabase dipakai sebagai **tempat backup**. Data kerja tetap di perangkat, dan user aplikasi dikelola lokal.
+Data kerja tetap di perangkat. Server dipakai untuk sinkron antar perangkat dan backup harian.
 
-1. Buat project di supabase.com.
-2. SQL Editor: jalankan isi `backup.sql` (aman diulang).
-3. Authentication → Users → Add user: buat satu user (email + password), centang **Auto Confirm User**. Ini akun backup, bukan akun login aplikasi.
-4. Di aplikasi (login admin): menu **Backup Database** → isi Project URL, anon/publishable key, email dan password akun backup → Simpan & Hubungkan.
-5. Backup berjalan otomatis sekali sehari saat aplikasi dibuka dan ada internet. Tombol **Backup sekarang** untuk manual. 30 backup terakhir disimpan.
+## Pasang untuk gym baru
+1. Buat project Supabase untuk gym itu.
+2. SQL Editor: jalankan `pinagym_kode.sql` sekali (aman diulang). Tidak perlu membuat user di Authentication.
+3. Buka Generator Kode, tab Kode Sambung: isi nama gym, Project URL, dan anon/publishable key. Kosongkan kode toko untuk gym baru. Jangan pakai `service_role`.
+4. Perangkat pertama: masuk sebagai admin, kosongkan data contoh, buka **Backup Database**, tempel kode, pilih **Buat gym baru & unggah data ini**.
+5. Perangkat lain: tempel kode yang sama, pilih **Gabung**. Data di perangkat itu diganti dengan data gym.
 
-Pulihkan di perangkat baru: pasang aplikasi, login admin, hubungkan akun backup, pilih backup, Pulihkan.
+## Keamanan
+Tabel terkunci dan hanya bisa diakses lewat fungsi `pinagym_*` dengan kode gym acak 32 karakter. Siapa pun yang memegang kode sambung bisa membaca dan mengubah data gym, jadi jangan dibagikan.
 
-Keamanan: tabel `app_backups` dilindungi RLS, hanya akun pemilik yang bisa membaca. Backup berisi seluruh data termasuk hash password user. Jangan pakai kunci `service_role` di aplikasi.
-
-`legacy-schema.sql` adalah skema sinkron relasional versi sebelumnya, tidak dipakai lagi.
+## Cara lama
+`backup.sql` dan `sync.sql` (akun email/password) hanya untuk perangkat yang sudah terhubung sebelum versi v44. `legacy-schema.sql` tidak dipakai lagi.

@@ -60,7 +60,7 @@ P.products=()=>{const mg=can('product.manage'),cs=can('product.cost');return`${m
  <div class="card">${selBar('products',S.products.map(p=>p.id),mg)}${tbl([...(mg?[selTh('products',S.products.map(p=>p.id))]:[]),'Produk','Barcode','>Harga',...(cs?['>Modal']:[]),'>Stok',...(mg?['']:[])],S.products.map(p=>`<tr>${mg?selTd('products',p.id):''}<td>${esc(p.name)}</td><td class="mut">${esc(p.bc||'-')}</td><td class="r">${rp(p.price)}</td>${cs?`<td class="r">${rp(p.cost||0)}</td>`:''}<td class="r">${p.stock}</td>${mg?`<td><span class="pill" style="flex-wrap:wrap;min-width:150px"><button class="btn sm" data-a="editprod" data-v="${p.id}">Ubah</button>${cfl('dd'+p.id,'delprod',p.id)}</span></td>`:''}</tr>`))}</div>`};
 
 /* ---------- user ---------- */
-P.users=()=>`<div class="note">Akun pengguna disimpan di perangkat ini (tidak perlu Supabase). Admin bebas menambah, mengubah, dan menghapus. Ikut tercadangkan di menu Backup Database.</div><div class="card">${tbl(['Nama','Username','Role','Status','Gaji pokok',''],S.users.map(u=>{const me=u.id===S.user.id;return`<tr><td>${esc(u.name)}${me?' (Anda)':''}</td><td>${esc(u.username)}</td><td>${ROLES[u.role]}</td><td>${badge(u.on?['Aktif','b-ok']:['Nonaktif','b-gray'])}${u.def?' '+badge(['Password awal','b-warn']):''}</td><td>${u.base?rp(u.base):'-'}</td><td><span class="pill" style="flex-wrap:wrap"><button class="btn sm" data-a="edituser" data-v="${u.id}">Ubah</button><button class="btn sm ghost" data-a="pwuser" data-v="${u.id}">Password</button>${me?'':`<button class="btn sm ghost" data-a="usertoggle" data-v="${u.id}">${u.on?'Nonaktifkan':'Aktifkan'}</button>${cfl('du'+u.id,'deluser',u.id)}`}</span></td></tr>`}))}</div>
+P.users=()=>`<div class="note">Akun pengguna disimpan di perangkat ini (tidak perlu internet). Admin bebas menambah, mengubah, dan menghapus. Ikut tercadangkan di menu Backup Database.</div><div class="card">${tbl(['Nama','Username','Role','Status','Gaji pokok',''],S.users.map(u=>{const me=u.id===S.user.id;return`<tr><td>${esc(u.name)}${me?' (Anda)':''}</td><td>${esc(u.username)}</td><td>${ROLES[u.role]}</td><td>${badge(u.on?['Aktif','b-ok']:['Nonaktif','b-gray'])}${u.def?' '+badge(['Password awal','b-warn']):''}</td><td>${u.base?rp(u.base):'-'}</td><td><span class="pill" style="flex-wrap:wrap"><button class="btn sm" data-a="edituser" data-v="${u.id}">Ubah</button><button class="btn sm ghost" data-a="pwuser" data-v="${u.id}">Password</button>${me?'':`<button class="btn sm ghost" data-a="usertoggle" data-v="${u.id}">${u.on?'Nonaktifkan':'Aktifkan'}</button>${cfl('du'+u.id,'deluser',u.id)}`}</span></td></tr>`}))}</div>
  <form class="card form wide" data-f="adduser"><h2>Tambah user</h2>${fld('Nama','name','','text','required')}${fld('Username','username','','text','required')}${fld('Password (min. 6)','password','','password','minlength="6" required')}<label>Role<select name="role">${Object.entries(ROLES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label><button class="btn">Tambah User</button></form>`;
 
 /* ---------- WhatsApp ---------- */
@@ -161,30 +161,37 @@ function extraSubmit(k,d,f){
  return false}
 
 /* ---------- tema warna (bebas pilih) ---------- */
-const PRESET={oranye:['Oranye','#e8590c'],biru:['Biru','#2563eb'],hijau:['Hijau','#16a34a'],ungu:['Ungu','#7c3aed'],merah:['Merah','#dc2626'],pink:['Pink','#db2777'],amber:['Kuning','#d97706'],teal:['Teal','#0d9488'],abu:['Abu-abu','#334155']};
+/* nama lama tetap dikenali supaya pilihan warna yang sudah tersimpan tidak berubah */
+const PRESET={baja:['Biru baja','#465a6c','Solid'],biru:['Biru','#1f55c4','Solid'],teal:['Teal','#0b756b','Solid'],hijau:['Hijau','#1b7a41','Solid'],amber:['Kuning','#edb32b','Solid'],oranye:['Oranye','#c2480a','Solid'],merah:['Merah','#b92525','Solid'],pink:['Pink','#b82563','Solid'],ungu:['Ungu','#6a35c9','Solid'],arang:['Arang','#34383c','Solid'],
+gandum:['Kuning gandum','#e8d394','Kalem'],daun:['Hijau daun','#b7ccad','Kalem'],langit:['Biru langit','#adc5d8','Kalem'],lavender:['Lavender','#c6bcda','Kalem'],mawar:['Mawar','#e4c0c4','Kalem'],bata:['Bata','#dfb59d','Kalem']};
+const OLDC={abu:'#334155'};
 const hex2=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(h||'');if(!m)return null;const n=parseInt(m[1],16);return[n>>16,(n>>8)&255,n&255]};
 const toHex=a=>'#'+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
 const mixc=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 const lumi=a=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(a[0])+.7152*f(a[1])+.0722*f(a[2])};
-function palette(h){const c=hex2(h);if(!c)return null;const W=[255,255,255],K=[12,15,20],db=lumi(c)<.3?mixc(c,W,.4):c;
- return{L:{b:toHex(c),d:toHex(mixc(c,[0,0,0],.15)),s:toHex(mixc(c,W,.9)),i:lumi(c)>.42?'#14181f':'#ffffff'},D:{b:toHex(db),d:toHex(mixc(db,W,.2)),s:toHex(mixc(c,K,.82)),i:lumi(db)>.4?'#0b0f14':'#ffffff'}}}
-const themeHex=()=>{const t=S.settings.theme_color||'oranye';return hex2(t)?(t[0]==='#'?t:'#'+t).toLowerCase():(PRESET[t]||PRESET.oranye)[1]};
-const getMode=()=>{try{return localStorage.getItem('pinagym.mode')||'auto'}catch(e){return'auto'}};
+const kontras=(a,b)=>{const x=lumi(a),y=lumi(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+/* dari satu warna dasar dihitung semua warna lain, teks selalu dijaga tetap terbaca */
+function palette(h){const c=hex2(h);if(!c)return null;const W=[255,255,255],K=[18,17,15],INK=[43,39,32];
+ const on=bg=>{const L=[mixc(INK,bg,.06),W,[12,11,10]];return L.find(x=>kontras(x,bg)>=4.6)||L.sort((a,b)=>kontras(b,bg)-kontras(a,bg))[0]};
+ const teks=(bg,ke)=>{let t=c;for(let i=0;i<20&&kontras(t,bg)<5.2;i++)t=mixc(t,ke,.12);return t};
+ const abu=mixc(c,Array(3).fill((c[0]+c[1]+c[2])/3),.35),pekat=lumi(c)<.45||Math.max(...c)-Math.min(...c)>150,soft=mixc(c,W,pekat?.88:.72),bgL=mixc(c,W,pekat?.965:.94);
+ const sf=mixc(c,K,.88),bgD=mixc(c,K,.95),hd=mixc(c,K,.62),bd=lumi(c)<.18?mixc(c,W,.38):mixc(c,K,.12),softD=mixc(c,K,.76);
+ const v=o=>Object.entries(o).map(([k,x])=>`--${k}:${typeof x==='string'?x:toHex(x)}`).join(';');
+ return{L:v({brand:c,'brand-d':teks(soft,[0,0,0]),'brand-soft':soft,'brand-ink':on(c),head:c,'head-ink':on(c),bg:bgL,surface:'#ffffff',line:mixc(abu,W,pekat?.84:.72),ink:pekat?'#22262b':'#29261f',mut:pekat?'#5a6067':'#625f57'}),
+  D:v({brand:bd,'brand-d':teks(softD,W),'brand-soft':softD,'brand-ink':on(bd),head:hd,'head-ink':on(hd),bg:bgD,surface:sf,line:mixc(c,K,.72),ink:'#efede7',mut:'#b0aca2'}),head:toHex(c),headD:toHex(hd)}}
+const themeHex=()=>{const t=S.settings.theme_color;if(PRESET[t])return PRESET[t][1];if(OLDC[t])return OLDC[t];return hex2(t)?(t[0]==='#'?t:'#'+t).toLowerCase():PRESET.baja[1]};
+const getMode=()=>{try{return localStorage.getItem('pinagym.mode')||'light'}catch(e){return'light'}};
 function applyTheme(){
- const h=themeHex(),m=getMode(),root=document.documentElement,pl=h==='#e8590c'?null:palette(h);
+ const m=getMode(),root=document.documentElement,p=palette(themeHex());
  if(m==='auto')root.removeAttribute('data-theme');else root.setAttribute('data-theme',m);
  let st=document.getElementById('thm');if(!st){st=document.createElement('style');st.id='thm';document.head.appendChild(st)}
- const L=pl?`--brand:${pl.L.b};--brand-d:${pl.L.d};--brand-soft:${pl.L.s};--brand-ink:${pl.L.i}`:'',D=pl?`--brand:${pl.D.b};--brand-d:${pl.D.d};--brand-soft:${pl.D.s};--brand-ink:${pl.D.i}`:'';
- st.textContent=pl?`:root{${L}}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){${D}}}:root[data-theme="dark"]{${D}}`:'';
+ const css=`:root{${p.L}}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){${p.D}}}:root[data-theme="dark"]{${p.D}}`;if(st.textContent!==css)st.textContent=css;
  const dark=m==='dark'||(m==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches);
- const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=dark?'#11151c':h}
+ const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=dark?p.headD:p.head}
 {const _rv=renderView;renderView=function(){applyTheme();return _rv.apply(this,arguments)}}
 const autoOn=()=>{const v=S.settings.auto_wa;return!(v===0||v==='0'||v===false)};
 const _sys=P.system;
-P.system=()=>_sys()+`<div class="card"><h2>Tampilan</h2><p class="mut">Warna utama berlaku untuk semua perangkat setelah tersinkron. Mode terang/gelap hanya untuk perangkat ini.</p>
- <div class="pill" style="flex-wrap:wrap;gap:10px">${Object.entries(PRESET).map(([k,[n,c]])=>{const on=themeHex()===c;return`<button class="btn ghost" data-a="theme" data-v="${k}" aria-pressed="${on}" style="${on?'border:2px solid var(--brand);':''}"><span style="width:16px;height:16px;border-radius:50%;background:${c};display:inline-block"></span>${n}</button>`}).join('')}</div>
- <label style="display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap"><b>Warna bebas</b><input type="color" id="tcol" value="${themeHex()}" style="width:64px;height:40px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer"><code id="tcode">${themeHex()}</code></label>
- <p class="pill" style="flex-wrap:wrap;margin-top:12px">${[['auto','Otomatis (ikut perangkat)'],['light','Terang'],['dark','Gelap']].map(([k,n])=>`<button class="btn ${getMode()===k?'':'ghost'}" data-a="tmode" data-v="${k}">${n}</button>`).join('')}</p></div>
+P.system=()=>_sys()+`<div class="card"><h2>Tampilan</h2><p class="mut">Warna aplikasi dan mode terang atau gelap.</p><button class="btn ghost" data-a="go" data-v="theme">Buka Tema Warna</button></div>
  <div class="card"><h2>WhatsApp otomatis saat daftar</h2><p class="mut">Setelah member didaftarkan, WhatsApp langsung terbuka dengan pesan sambutan. Untuk paket selain harian, kartu member (PDF) ikut dikirim: di ponsel lewat menu bagikan, di komputer PDF diunduh lalu dilampirkan manual.</p>
  <button class="btn ${autoOn()?'':'ghost'}" data-a="autowa">${autoOn()?'Aktif (klik untuk matikan)':'Nonaktif (klik untuk aktifkan)'}</button></div>`;
 const _ec=extraClick;

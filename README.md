@@ -12,7 +12,7 @@ Aplikasi manajemen gym dengan dashboard dan menu yang berbeda untuk tiap role (A
 - Paket membership dan produk: tambah, ubah harga, hapus. Manajemen user: tambah, ubah, reset password, nonaktifkan, hapus.
 - POS Kasir, produk dan stok, riwayat transaksi, shift, cetak ulang struk.
 - WhatsApp: template pesan dan **antrean otomatis**: sambutan member baru, pengingat sebelum membership habis (default H-7, H-3, H-1, H-0, bisa diatur), dan pesan setelah habis. Tiap pesan hanya muncul sekali. Pesan dikirim dengan satu ketukan lewat WhatsApp di perangkat Anda.
-- **Backup Database**: koneksi Supabase ada di menu ini. Backup otomatis harian seluruh isi aplikasi, daftar backup, pulihkan, hapus, plus backup/pulihkan lewat file (lihat `supabase/README.md`).
+- **Backup Database**: perangkat disambungkan dengan **kode sambung** di menu ini. Backup otomatis harian seluruh isi aplikasi, daftar backup, pulihkan, hapus, plus backup/pulihkan lewat file (lihat `supabase/README.md`).
 - Tabel otomatis menjadi kartu di HP/tablet; edit dan hapus lewat pop-up konfirmasi; pilih banyak lalu hapus.
 - **QR check-in di latar belakang** (kasir/admin, semua menu): scanner USB/Bluetooth (mode keyboard), scanner serial, atau kamera. Pop-up: masuk, freeze, tidak aktif, hampir habis, plus tombol tambah produk ke POS.
 - **Cetak struk** ke printer Bluetooth/USB/Serial (ESC/POS) atau browser, kertas 57/58/80 mm, default di Pengaturan.
@@ -27,8 +27,9 @@ Aplikasi manajemen gym dengan dashboard dan menu yang berbeda untuk tiap role (A
 - **Cetak kartu masal**: menu Cetak Kartu Masal, pilih beberapa/semua member, cetak langsung atau Simpan PDF A4 (10 kartu per lembar, garis potong). Tombol WA Kartu mengirim template Selamat Datang + PDF kartu.
 - **Sesi trainer otomatis**: trainer siaga 24 jam, tidak ada jadwal. Tiap check-in member paket + trainer langsung tercatat sebagai sesi Selesai. Sesi manual tetap bisa dicatat (opsional).
 - **Kamera check-in** di tablet bisa digeser dan diperkecil. Daftar member punya tombol **WA Kartu**.
-- **Sinkron antar perangkat**: laptop, HP dan tablet berbagi data lewat Supabase (tabel `sync_records`, jalankan `supabase/sync.sql` sekali). Otomatis saat dibuka, tiap 90 detik, beberapa detik setelah ada perubahan dan saat online lagi; juga ada tombol **Sinkron** di bilah atas dan di menu Backup Database. Per data, perubahan terakhir yang menang; hapus ikut tersinkron. Perangkat baru: hubungkan Supabase (akun backup yang sama) lalu pilih "Ambil data dari server". Batas: stok yang diubah di dua perangkat sekaligus bisa tertimpa; jam perangkat sebaiknya akurat.
+- **Sinkron antar perangkat**: laptop, HP dan tablet berbagi data lewat Supabase dengan **kode sambung** (jalankan `supabase/pinagym_kode.sql` sekali per project). Otomatis saat dibuka, tiap 90 detik, beberapa detik setelah ada perubahan dan saat online lagi; juga ada tombol **Sinkron** di bilah atas dan di menu Backup Database. Per data, perubahan terakhir yang menang; hapus ikut tersinkron. Perangkat baru: tempel kode sambung yang sama lalu pilih "Gabung". Batas: stok yang diubah di dua perangkat sekaligus bisa tertimpa; jam perangkat sebaiknya akurat.
 - **Member harian = catatan kunjungan**: paket 1 hari tidak membuat member, kartu, atau ucapan WhatsApp ; nama wajib diisi, alamat dan nomor WA opsional; tercatat di Data Member → tab Harian. POS bisa mencari pengunjung yang sudah tercatat agar data terisi otomatis (bisa difilter hari ini / 7 hari / bulan ini). Pengunjung bisa di-**Upgrade jadi member** bulanan atau tahunan (isi nama, HP, alamat, trainer bila perlu). Data Member punya tab Bulanan / Harian / Semua.
+- **Tema warna**: 10 tema solid, 6 tema kalem, atau warna bebas, plus mode terang/gelap (menu Lainnya → Tema warna).
 
 ## Pakai
 Buka alamat GitHub Pages repo ini, lalu pasang lewat menu "Pasang aplikasi" / "Add to Home screen".
@@ -50,13 +51,13 @@ python3 -m http.server 8080
 Service worker dan hash password butuh `https://` atau `localhost`.
 
 ## Struktur
-- `index.html`, `app.css`, `app.js`, `ui.js`: aplikasi; `sync.js`: backup Supabase; `ext.js`: konfirmasi, pilih banyak, backup; `card.js`, `qr.js`: kartu member; `scan.js`: scanner; `print.js`: printer struk; `pay.js`: trainer dan gaji; `xlsx.js`: export Excel; `extra.js`: promo, opname, WhatsApp massal
+- `index.html`, `app.css`, `app.js`, `ui.js`: aplikasi; `tampil.js`, `tampil.css`: tampilan v45 (menu utama, Hari ini, kartu member, menu Lainnya) dan tema warna; `sync.js`: koneksi server dan backup; `sambung.js`: kode sambung; `syncdb.js`: sinkron; `ext.js`: konfirmasi, pilih banyak, backup; `card.js`, `qr.js`: kartu member; `scan.js`: scanner; `print.js`: printer struk; `pay.js`: trainer dan gaji; `xlsx.js`: export Excel; `extra.js`: promo, opname, WhatsApp massal
 - `manifest.webmanifest`, `sw.js`, `icons/`: PWA dan mode offline
 - `supabase/`: `backup.sql` (tabel backup) dan panduan; `legacy-schema.sql` = skema sinkron lama (tidak dipakai lagi)
 - `php/`: versi PHP + SQLite untuk XAMPP (validasi izin di server). Lihat `php/README.md`.
 
 ## Catatan keamanan
-User dan role disimpan lokal di perangkat dan dibatasi oleh aplikasi itu sendiri, jadi orang yang menguasai perangkat dan browser-nya dapat mengubah data lokal. Backup di Supabase hanya bisa dibaca akun backup (Row Level Security) dan berisi hash password user.
+User dan role disimpan lokal di perangkat dan dibatasi oleh aplikasi itu sendiri, jadi orang yang menguasai perangkat dan browser-nya dapat mengubah data lokal. Backup di Supabase hanya bisa dibaca lewat kode sambung dan berisi hash password user.
 
 ## WhatsApp: batasan
 Aplikasi membuka WhatsApp dengan nomor dan pesan sudah terisi, lalu Anda menekan kirim. Pengiriman tanpa disentuh sama sekali (otomatis di latar belakang) memerlukan layanan gateway WhatsApp berbayar atau WhatsApp Business API, dan belum dipasang. PDF kartu terlampir otomatis hanya pada ponsel (lembar bagikan). Di komputer, PDF diunduh lalu dilampirkan manual.

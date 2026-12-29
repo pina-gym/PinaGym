@@ -16,7 +16,7 @@ function wrmShow(){
  const L=S.user?wrmList():[];let bl=document.getElementById('wrb');
  const hd=document.querySelector('header.top');
  if(!hd||!S.user||!canCW()){if(bl)bl.remove();const o=document.getElementById('wrm');if(o)o.remove();return}
- if(!bl){bl=document.createElement('button');bl.id='wrb';bl.type='button';bl.className='btn ghost sm';bl.dataset.a='wrbell';bl.setAttribute('aria-label','Notifikasi pengingat membership');const w=hd.querySelector('.who');hd.insertBefore(bl,w||null)}
+ if(!bl){bl=document.createElement('button');bl.id='wrb';bl.type='button';bl.className='btn ghost sm';bl.dataset.a='wrbell';bl.setAttribute('aria-label','Notifikasi pengingat membership');const w=hd.querySelector('.who');w?w.parentNode.insertBefore(bl,w):hd.appendChild(bl)}
  bl.innerHTML=ico('bell')+(L.length?`<span class="wrbadge">${L.length}</span>`:'');bl.classList.toggle('has',L.length>0);
  const old=document.getElementById('wrm');
  if(!wrmOpen){if(old)old.remove();return}
