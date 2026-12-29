@@ -93,7 +93,7 @@ function wireSession() {
 
 function createWindow() {
   win = new BrowserWindow({
-    width: 1280, height: 800, minWidth: 380, minHeight: 560, show: false, title: 'PinaGym', backgroundColor: '#1c2024',
+    width: 1280, height: 800, minWidth: 380, minHeight: 560, show: false, title: 'PinaGym', backgroundColor: '#111314',
     icon: path.join(ROOT, 'icons', 'icon-512.png'), autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false }
   });

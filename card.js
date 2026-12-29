@@ -7,7 +7,7 @@ const xe=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 const LOGO=()=>typeof S!=='undefined'&&S.settings&&S.settings.logo||'';
 const BOX=()=>!!(S.settings&&S.settings.logo_box);
 /* warna kartu mengikuti tema aplikasi: a,b latar (selalu gelap supaya tulisan putih terbaca), x aksen, m tulisan redup */
-function warna(){const h=typeof themeHex==='function'?themeHex():'#465a6c';if(typeof temaPina==='function'&&temaPina())return{a:'#131417',b:'#2c3238',x:'#c8ff00',m:'#a9b0b6'};
+function warna(){const h=typeof themeHex==='function'?themeHex():'#465a6c';if(typeof temaPina==='function'&&temaPina())return{a:'#131417',b:'#2c3238',x:'#c3ea2b',m:'#a9b0b6'};
  const c=hex2(h),K=[10,13,19],W3=[255,255,255];let a=mixc(c,K,.8),b=mixc(c,K,.55);for(let i=0;i<12&&kontras(b,W3)<8;i++)b=mixc(b,K,.12);
  let x=c;for(let i=0;i<24&&kontras(x,b)<4.6;i++)x=mixc(x,W3,.12);let m=mixc(W3,b,.42);for(let i=0;i<12&&kontras(m,b)<4.6;i++)m=mixc(m,W3,.12);
  return{a:toHex(a),b:toHex(b),x:toHex(x),m:toHex(m)}}

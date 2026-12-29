@@ -83,7 +83,7 @@ const cardOpt=m=>({gym:S.settings.gym_name,pkg:pkgName(m.pkg),end:m.end});
 const m0=id=>S.members.find(x=>x.id===id);
 /* notifikasi pop up setelah member baru terdaftar: ajak kirim WA selamat datang + kartu */
 function waNotify(mid){const m=m0(mid);const old=document.getElementById('wan');if(old)old.remove();
- if(!m||isDaily(m.pkg)||!canCW()||!String(m.phone||'').trim())return;
+ if(!m||m.joined!==T0||isDaily(m.pkg)||!canCW()||!String(m.phone||'').trim())return;
  const d=document.createElement('div');d.id='wan';d.setAttribute('role','alert');
  d.innerHTML=`<b>Member baru terdaftar</b><p>${esc(m.name)} (${m.code}). Kirim ucapan selamat datang dan kartu member lewat WhatsApp?</p><div class="pill"><button class="btn" data-a="wanopen" data-v="${m.id}">${ico('chat')} Kirim sekarang</button><button class="btn ghost" data-a="wanclose">Nanti</button></div>`;
  document.body.appendChild(d)}
@@ -162,28 +162,28 @@ function extraSubmit(k,d,f){
 
 /* ---------- tema warna (bebas pilih) ---------- */
 /* nama lama tetap dikenali supaya pilihan warna yang sudah tersimpan tidak berubah */
-const PRESET={pina:['PinaGym','#c8ff00','Sesuai logo'],baja:['Biru baja','#465a6c','Solid'],biru:['Biru','#1f55c4','Solid'],teal:['Teal','#0b756b','Solid'],hijau:['Hijau','#1b7a41','Solid'],amber:['Kuning','#edb32b','Solid'],oranye:['Oranye','#c2480a','Solid'],merah:['Merah','#b92525','Solid'],pink:['Pink','#b82563','Solid'],ungu:['Ungu','#6a35c9','Solid'],arang:['Arang','#34383c','Solid'],
+const PRESET={pina:['Hijau terang dan hitam','#c3ea2b','Bawaan'],baja:['Biru baja','#465a6c','Solid'],biru:['Biru','#1f55c4','Solid'],teal:['Teal','#0b756b','Solid'],hijau:['Hijau','#1b7a41','Solid'],amber:['Kuning','#edb32b','Solid'],oranye:['Oranye','#c2480a','Solid'],merah:['Merah','#b92525','Solid'],pink:['Pink','#b82563','Solid'],ungu:['Ungu','#6a35c9','Solid'],arang:['Arang','#34383c','Solid'],
 gandum:['Kuning gandum','#e8d394','Kalem'],daun:['Hijau daun','#b7ccad','Kalem'],langit:['Biru langit','#adc5d8','Kalem'],lavender:['Lavender','#c6bcda','Kalem'],mawar:['Mawar','#e4c0c4','Kalem'],bata:['Bata','#dfb59d','Kalem']};
-const OLDC={abu:'#334155'};
+const OLDC={abu:'#334155','#c8ff00':'#c3ea2b'};
 const hex2=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(h||'');if(!m)return null;const n=parseInt(m[1],16);return[n>>16,(n>>8)&255,n&255]};
 const toHex=a=>'#'+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
 const mixc=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 const lumi=a=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(a[0])+.7152*f(a[1])+.0722*f(a[2])};
 const kontras=(a,b)=>{const x=lumi(a),y=lumi(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
 /* dari satu warna dasar dihitung semua warna lain, teks selalu dijaga tetap terbaca */
-/* tema PinaGym: arang, hijau lime dan putih seperti logonya, warnanya tetap (tidak dihitung) */
-const PINA={L:'--brand:#c8ff00;--brand-d:#4b5f00;--brand-soft:#eef6cf;--brand-ink:#14161a;--head:#1f2428;--head-ink:#ffffff;--bg:#f6f7f4;--surface:#ffffff;--line:#e1e4da;--ink:#1c1f22;--mut:#5a6067',
- D:'--brand:#c8ff00;--brand-d:#c8ff00;--brand-soft:#2d3419;--brand-ink:#14161a;--head:#282d32;--head-ink:#ffffff;--bg:#131417;--surface:#1e2225;--line:#343a3f;--ink:#f1f3f4;--mut:#a9b0b6',head:'#1f2428',headD:'#282d32'};
+/* tema bawaan: hitam, hijau terang dan putih seperti logo PinaGym, warnanya tetap (tidak dihitung) */
+const PINA={L:'--brand:#c3ea2b;--brand-d:#475a00;--brand-soft:#eaf4c8;--brand-ink:#14170a;--head:#f6f7f5;--head-ink:#171a18;--bg:#f6f7f5;--surface:#ffffff;--line:#dfe3dd;--ink:#171a18;--mut:#59615c;--kur:#d0d6ce',
+ D:'--brand:#c3ea2b;--brand-d:#c3ea2b;--brand-soft:#252b1b;--brand-ink:#14170a;--head:#111314;--head-ink:#f2f4f1;--bg:#111314;--surface:#1a1d1f;--line:#2b3033;--ink:#f2f4f1;--mut:#a0a8a3;--kur:#363c40',head:'#f6f7f5',headD:'#111314'};
 const temaPina=()=>themeHex()===PRESET.pina[1];
 function palette(h){if(h===PRESET.pina[1])return PINA;const c=hex2(h);if(!c)return null;const W=[255,255,255],K=[18,17,15],INK=[43,39,32];
  const on=bg=>{const L=[mixc(INK,bg,.06),W,[12,11,10]];return L.find(x=>kontras(x,bg)>=4.6)||L.sort((a,b)=>kontras(b,bg)-kontras(a,bg))[0]};
  const teks=(bg,ke)=>{let t=c;for(let i=0;i<20&&kontras(t,bg)<5.2;i++)t=mixc(t,ke,.12);return t};
  const abu=mixc(c,Array(3).fill((c[0]+c[1]+c[2])/3),.35),pekat=lumi(c)<.45||Math.max(...c)-Math.min(...c)>150,soft=mixc(c,W,pekat?.88:.72),bgL=mixc(c,W,pekat?.965:.94);
- const sf=mixc(c,K,.88),bgD=mixc(c,K,.95),hd=mixc(c,K,.62),bd=lumi(c)<.18?mixc(c,W,.38):mixc(c,K,.12),softD=mixc(c,K,.76);
+ const sf=mixc(c,K,.88),bgD=mixc(c,K,.95),bd=lumi(c)<.18?mixc(c,W,.38):mixc(c,K,.12),softD=mixc(c,K,.76);
  const v=o=>Object.entries(o).map(([k,x])=>`--${k}:${typeof x==='string'?x:toHex(x)}`).join(';');
- return{L:v({brand:c,'brand-d':teks(soft,[0,0,0]),'brand-soft':soft,'brand-ink':on(c),head:c,'head-ink':on(c),bg:bgL,surface:'#ffffff',line:mixc(abu,W,pekat?.84:.72),ink:pekat?'#22262b':'#29261f',mut:pekat?'#5a6067':'#625f57'}),
-  D:v({brand:bd,'brand-d':teks(softD,W),'brand-soft':softD,'brand-ink':on(bd),head:hd,'head-ink':on(hd),bg:bgD,surface:sf,line:mixc(c,K,.72),ink:'#efede7',mut:'#b0aca2'}),head:toHex(c),headD:toHex(hd)}}
-const themeHex=()=>{const t=S.settings.theme_color;if(PRESET[t])return PRESET[t][1];if(OLDC[t])return OLDC[t];return hex2(t)?(t[0]==='#'?t:'#'+t).toLowerCase():PRESET.baja[1]};
+ return{L:v({brand:c,'brand-d':teks(soft,[0,0,0]),'brand-soft':soft,'brand-ink':on(c),kur:mixc(abu,W,pekat?.76:.6),head:bgL,'head-ink':'#22262b',bg:bgL,surface:'#ffffff',line:mixc(abu,W,pekat?.84:.72),ink:pekat?'#22262b':'#29261f',mut:pekat?'#5a6067':'#625f57'}),
+  D:v({brand:bd,'brand-d':teks(softD,W),'brand-soft':softD,'brand-ink':on(bd),kur:mixc(c,K,.64),head:bgD,'head-ink':'#efede7',bg:bgD,surface:sf,line:mixc(c,K,.72),ink:'#efede7',mut:'#b0aca2'}),head:toHex(bgL),headD:toHex(bgD)}}
+const themeHex=()=>{const t=S.settings.theme_color;if(PRESET[t])return PRESET[t][1];if(OLDC[t])return OLDC[t];return hex2(t)?(t[0]==='#'?t:'#'+t).toLowerCase():PRESET.pina[1]};
 const getMode=()=>{try{return localStorage.getItem('pinagym.mode')||(temaPina()?'dark':'light')}catch(e){return'light'}};
 function applyTheme(){
  const m=getMode(),root=document.documentElement,p=palette(themeHex());root.classList.toggle('t-pina',temaPina());

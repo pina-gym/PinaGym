@@ -88,7 +88,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         web = new WebView(this);
-        web.setBackgroundColor(Color.parseColor("#1C2024"));
+        web.setBackgroundColor(Color.parseColor("#111314"));
         root = new FrameLayout(this);
         root.addView(web, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         setContentView(root);
@@ -100,7 +100,7 @@ public class MainActivity extends Activity {
                 return WindowInsetsCompat.CONSUMED;
             });
         }
-        barColor(Color.parseColor("#1C2024"));
+        barColor(Color.parseColor("#111314"));
         if (Build.VERSION.SDK_INT >= 33) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::back);
         }
