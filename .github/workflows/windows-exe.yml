@@ -111,3 +111,10 @@ jobs:
             jadi bila muncul "Windows protected your PC", klik **More info** lalu **Run anyway**.
             Memperbarui: jalankan installer versi baru di atas versi lama, data tetap ada.
           files: desktop/dist/PinaGym-Setup-${{ env.VER }}.exe
+
+      - name: Umumkan versi baru ke aplikasi yang terpasang
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: sh info-versi.sh windows "$VER" "desktop/dist/PinaGym-Setup-$VER.exe"

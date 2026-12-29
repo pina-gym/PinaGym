@@ -97,3 +97,9 @@ jobs:
             Pasang: unduh berkas .apk di bawah, buka, lalu izinkan pemasangan dari sumber ini.
             Memperbarui: pasang di atas versi lama, jangan hapus aplikasinya dulu.
           files: PinaGym-${{ env.VER }}.apk
+
+      - name: Umumkan versi baru ke aplikasi yang terpasang
+        if: github.ref == 'refs/heads/main' && env.PINAGYM_KEYSTORE_FILE != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: sh info-versi.sh android "$VER" "PinaGym-$VER.apk"

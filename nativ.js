@@ -58,14 +58,17 @@ const NatApp=(()=>{
  const lebih=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++)if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0);return false};
  const KU='pinagym.upd',ub=()=>{try{return JSON.parse(localStorage.getItem(KU)||'{}')}catch(e){return{}}},us=o=>{try{localStorage.setItem(KU,JSON.stringify({...ub(),...o}))}catch(e){}};
  let baru=null,jalan=false,persen=0,tahap='';
- async function cari(){const pola=NAT==='android'?/^PinaGym-(\d+\.\d+\.\d+)\.apk$/:/^PinaGym-Setup-(\d+\.\d+\.\d+)\.exe$/;
-  const r=await fetch('https://api.github.com/repos/pina-gym/PinaGym/releases?per_page=30',{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});if(!r.ok)throw new Error('kode '+r.status);let best=null;
-  (await r.json()).forEach(x=>!x.draft&&!x.prerelease&&x.assets.forEach(a=>{const m=pola.exec(a.name);if(m&&a.state!=='starter'&&(!best||lebih(m[1],best.v)))best={v:m[1],u:a.browser_download_url,mb:Math.max(1,Math.round(a.size/1048576)),h:/^sha256:[0-9a-f]{64}$/.test(a.digest||'')?a.digest.slice(7):''}}));
+ /* info versi terbaru: berkas kecil di cabang "info" (tanpa batas pemakaian per alamat internet); cadangannya API GitHub */
+ async function cari(){let best=null;
+  const cocok=x=>x&&/^\d+\.\d+\.\d+$/.test(x.v)&&/^https:\/\/github\.com\/pina-gym\/PinaGym\/releases\/download\//.test(x.u)&&/^[0-9a-f]{64}$/.test(x.h);
+  try{const r=await fetch('https://raw.githubusercontent.com/pina-gym/PinaGym/info/'+NAT+'.json?t='+Math.floor(Date.now()/3e5),{cache:'no-store'});if(r.ok){const x=await r.json();if(cocok(x))best=x}}catch(e){}
+  if(!best){const pola=NAT==='android'?/^PinaGym-(\d+\.\d+\.\d+)\.apk$/:/^PinaGym-Setup-(\d+\.\d+\.\d+)\.exe$/,r=await fetch('https://api.github.com/repos/pina-gym/PinaGym/releases?per_page=30',{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});if(!r.ok)throw new Error('kode '+r.status);
+   (await r.json()).forEach(x=>!x.draft&&!x.prerelease&&x.assets.forEach(a=>{const m=pola.exec(a.name);if(m&&a.state!=='starter'&&(!best||lebih(m[1],best.v)))best={v:m[1],u:a.browser_download_url,mb:Math.max(1,Math.round(a.size/1048576)),h:String(a.digest||'').replace(/^sha256:/,'')}}))}
   us({t:Date.now()});baru=best&&lebih(best.v,ver())?best:null;return baru}
  const updKotak=()=>document.getElementById('updkotak');
  function tampilUpd(err){if(!baru)return;
   modal(`<div id="updkotak"><h2 style="margin:0 0 8px">${jalan?'Memperbarui PinaGym':'Versi baru tersedia'}</h2>${jalan?`<p>Versi ${esc(baru.v)}. <span id="updket">${esc(tahap)}</span></p><div class="updbar"><i id="updisi" style="width:${persen}%"></i></div><p class="mut">Data gym tidak berubah. Jangan tutup aplikasinya sampai selesai.</p>`
-   :`<p>PinaGym <b>${esc(baru.v)}</b> sudah bisa dipasang. Yang terpasang sekarang ${esc(ver())}.</p>${err?`<div class="note" style="background:var(--err-bg);color:var(--err)">${esc(err)}</div>`:''}<p class="mut">Ukuran unduhan sekitar ${baru.mb} MB. Data gym tetap ada. ${NAT==='windows'?'Aplikasi akan tertutup sebentar lalu terbuka lagi.':'Setelah terunduh, tekan Instal atau Update.'}</p>
+   :`<p>PinaGym <b>${esc(baru.v)}</b> sudah bisa dipasang. Yang terpasang sekarang ${esc(ver())}.</p>${err?`<div class="note" style="background:var(--err-bg);color:var(--err)">${esc(err)}</div>`:''}<p class="mut">Ukuran unduhan sekitar ${+baru.mb||1} MB. Data gym tetap ada. ${NAT==='windows'?'Aplikasi akan tertutup sebentar lalu terbuka lagi.':'Setelah terunduh, tekan Instal atau Update.'}</p>
    <div class="pill" style="justify-content:flex-end;flex-wrap:wrap">${err?`<button type="button" class="btn ghost" data-a="natunduh" data-v="${esc(baru.u)}">Unduh lewat browser</button>`:''}<button type="button" class="btn ghost" data-a="updnanti">Nanti</button><button type="button" class="btn" data-a="updpasang">${err?'Coba lagi':'Perbarui sekarang'}</button></div>`}</div>`)}
  function pasang(){if(!baru||jalan)return;jalan=true;persen=0;tahap='Mengunduh…';tampilUpd();
   KV.flush().then(()=>{if(NAT==='windows'){try{D.backup(KV.get(KEY)||'')}catch(e){}D.update(baru.u,baru.h)}else A.update(baru.u,baru.h)})}

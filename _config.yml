@@ -1,2 +1,2 @@
 # Folder sumber aplikasi Android dan Windows tidak ikut ditayangkan di situs.
-exclude: [android, desktop, alat-salin.sh]
+exclude: [android, desktop, alat-salin.sh, info-versi.sh]
