@@ -82,3 +82,10 @@ Riwayat Kunjungan, Transaksi, Cetak Ulang, dan Log Aktivitas punya kotak cari ya
 
 ## Watermark (v42)
 Tulisan "Powered by PinaPOS" tampil di layar login, menu samping, bawah tiap halaman, struk (layar dan thermal), kartu member (layar, cetak, PDF), slip dan rekap gaji, serta baris akhir tiap sheet Excel. Atur di app.css (`.lbox::after`, `.side::after`, `.rc::after`) dan print.js.
+
+## Aplikasi Android dan Windows
+Keduanya berisi aplikasi web yang sama dan jalan tanpa internet. Datanya terpisah dari versi browser; samakan lewat kode sambung.
+- Unduh: halaman [Releases](https://github.com/pina-gym/PinaGym/releases). Dibangun dan diuji otomatis oleh GitHub Actions setiap berkas aplikasi berubah.
+- `android/`: pembungkus WebView (cetak Bluetooth, kamera, bagikan, unduhan). APK hanya terbit bila rahasia `PINAGYM_KEYSTORE_B64` dan `PINAGYM_KEY_PASSWORD` (alias `pinagym`) sudah diisi di Settings > Secrets and variables > Actions.
+- `desktop/`: program Electron (printer Windows, port COM, salinan data harian 14 hari).
+- `nativ.js`: penghubung halaman ke fitur Android/Windows. `alat-salin.sh`: menyalin berkas web ke dalam aplikasi.
