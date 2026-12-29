@@ -11,5 +11,6 @@ contextBridge.exposeInMainWorld('PinaDesktop', {
   scanStart: port => ipcRenderer.invoke('scanStart', port),
   scanStop: () => ipcRenderer.invoke('scanStop'),
   backup: text => ipcRenderer.invoke('backup', text),
+  update: (url, sha256) => ipcRenderer.invoke('update', url, sha256),
   openDataFolder: () => ipcRenderer.invoke('openDataFolder')
 });

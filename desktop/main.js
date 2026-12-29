@@ -10,6 +10,7 @@ const fs = require('fs');
 const path = require('path');
 const { createBackup } = require('./backup');
 const serial = require('./serial');
+const updater = require('./updater');
 
 const HOST = 'pinagym';
 const ORIGIN = 'app://' + HOST;
@@ -53,8 +54,20 @@ function wireIpc() {
   ipcMain.handle('scanStart', (e, port) => (fromApp(e) ? scanner.start(port) : false));
   ipcMain.handle('scanStop', e => { if (fromApp(e)) { scanner.stop(); } });
   ipcMain.handle('backup', (e, text) => (fromApp(e) ? backup.save(text) : denied));
+  ipcMain.handle('update', async (e, url, sha256) => {
+    if (!fromApp(e)) { return; }
+    const kabar = (st, x) => js('window.pgUpd && window.pgUpd(' + JSON.stringify(st) + ',' + JSON.stringify(x === undefined ? '' : x) + ')');
+    try {
+      const file = await updater.download(url, sha256, path.join(app.getPath('temp'), 'PinaGym-pembaruan'), p => kabar('unduh', p));
+      kabar('pasang');
+      setTimeout(() => runInstaller(file), 1200);
+    } catch (x) { kabar('gagal', 'Pembaruan gagal: ' + x.message); }
+  });
   ipcMain.handle('openDataFolder', e => { if (!fromApp(e)) { return ''; } fs.mkdirSync(backup.dir, { recursive: true }); return shell.openPath(backup.dir); });
 }
+
+/* pasang diam-diam di atas versi sekarang, lalu program dibuka lagi oleh installer */
+function runInstaller(file) { updater.run(file); if (win && !win.isDestroyed()) { win.close(); } else { app.quit(); } }
 
 const taken = new Set();
 function wireSession() {
@@ -121,7 +134,7 @@ if (!app.requestSingleInstanceLock()) {
     wireIpc();
     wireSession();
     createWindow();
-    if (SMOKE) { require('./smoke').run(win, backup, SMOKE, arg('smoke-phase') || '1', arg('smoke-printer')); }
+    if (SMOKE) { require('./smoke').run(win, backup, SMOKE, arg('smoke-phase') || '1', arg('smoke-printer'), arg('smoke-installer'), runInstaller); }
   });
   app.on('will-quit', () => scanner.stop());
   app.on('window-all-closed', () => {});   // keluar diatur oleh penutupan jendela utama

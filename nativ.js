@@ -4,7 +4,6 @@ const NAT=window.PinaGymAndroid?'android':window.PinaDesktop?'windows':'';
 const NatApp=(()=>{
  if(!NAT)return null;
  const A=window.PinaGymAndroid,D=window.PinaDesktop,ver=()=>{try{return String(NAT==='android'?A.version():D.version)}catch(e){return''}};
- const REL='https://github.com/pina-gym/PinaGym/releases';
  const b64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
  const bytes64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
 
@@ -57,11 +56,32 @@ const NatApp=(()=>{
 
  /* ---- pembaruan ---- */
  const lebih=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++)if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0);return false};
- async function cekUpdate(){const pola=NAT==='android'?/^PinaGym-(\d+\.\d+\.\d+)\.apk$/:/^PinaGym-Setup-(\d+\.\d+\.\d+)\.exe$/;
-  try{const r=await fetch('https://api.github.com/repos/pina-gym/PinaGym/releases?per_page=30',{headers:{Accept:'application/vnd.github+json'}});if(!r.ok)throw new Error('kode '+r.status);let best=null;
-   (await r.json()).forEach(x=>!x.draft&&x.assets.forEach(a=>{const m=pola.exec(a.name);if(m&&(!best||lebih(m[1],best.v)))best={v:m[1],u:a.browser_download_url}}));
-   if(best&&lebih(best.v,ver()))modal(`<h2 style="margin:0 0 8px">Versi ${esc(best.v)} tersedia</h2><p>Versi yang terpasang: ${esc(ver())}. ${NAT==='android'?'Unduh lalu buka berkas APK-nya.':'Unduh lalu jalankan berkasnya.'} Pasang di atas versi sekarang, <b>jangan hapus aplikasinya dulu</b>, supaya data tetap ada.</p><div class="pill" style="justify-content:flex-end"><button class="btn ghost" data-a="mclose">Nanti</button><button class="btn" data-a="natunduh" data-v="${esc(best.u)}">Unduh</button></div>`);
-   else toast('PinaGym sudah versi terbaru ('+ver()+').')}catch(e){toast('Tidak bisa memeriksa pembaruan. Periksa internet.')}}
+ const KU='pinagym.upd',ub=()=>{try{return JSON.parse(localStorage.getItem(KU)||'{}')}catch(e){return{}}},us=o=>{try{localStorage.setItem(KU,JSON.stringify({...ub(),...o}))}catch(e){}};
+ let baru=null,jalan=false,persen=0,tahap='';
+ async function cari(){const pola=NAT==='android'?/^PinaGym-(\d+\.\d+\.\d+)\.apk$/:/^PinaGym-Setup-(\d+\.\d+\.\d+)\.exe$/;
+  const r=await fetch('https://api.github.com/repos/pina-gym/PinaGym/releases?per_page=30',{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});if(!r.ok)throw new Error('kode '+r.status);let best=null;
+  (await r.json()).forEach(x=>!x.draft&&!x.prerelease&&x.assets.forEach(a=>{const m=pola.exec(a.name);if(m&&a.state!=='starter'&&(!best||lebih(m[1],best.v)))best={v:m[1],u:a.browser_download_url,mb:Math.max(1,Math.round(a.size/1048576)),h:/^sha256:[0-9a-f]{64}$/.test(a.digest||'')?a.digest.slice(7):''}}));
+  us({t:Date.now()});baru=best&&lebih(best.v,ver())?best:null;return baru}
+ const updKotak=()=>document.getElementById('updkotak');
+ function tampilUpd(err){if(!baru)return;
+  modal(`<div id="updkotak"><h2 style="margin:0 0 8px">${jalan?'Memperbarui PinaGym':'Versi baru tersedia'}</h2>${jalan?`<p>Versi ${esc(baru.v)}. <span id="updket">${esc(tahap)}</span></p><div class="updbar"><i id="updisi" style="width:${persen}%"></i></div><p class="mut">Data gym tidak berubah. Jangan tutup aplikasinya sampai selesai.</p>`
+   :`<p>PinaGym <b>${esc(baru.v)}</b> sudah bisa dipasang. Yang terpasang sekarang ${esc(ver())}.</p>${err?`<div class="note" style="background:var(--err-bg);color:var(--err)">${esc(err)}</div>`:''}<p class="mut">Ukuran unduhan sekitar ${baru.mb} MB. Data gym tetap ada. ${NAT==='windows'?'Aplikasi akan tertutup sebentar lalu terbuka lagi.':'Setelah terunduh, tekan Instal atau Update.'}</p>
+   <div class="pill" style="justify-content:flex-end;flex-wrap:wrap">${err?`<button type="button" class="btn ghost" data-a="natunduh" data-v="${esc(baru.u)}">Unduh lewat browser</button>`:''}<button type="button" class="btn ghost" data-a="updnanti">Nanti</button><button type="button" class="btn" data-a="updpasang">${err?'Coba lagi':'Perbarui sekarang'}</button></div>`}</div>`)}
+ function pasang(){if(!baru||jalan)return;jalan=true;persen=0;tahap='Mengunduh…';tampilUpd();
+  KV.flush().then(()=>{if(NAT==='windows'){try{D.backup(KV.get(KEY)||'')}catch(e){}D.update(baru.u,baru.h)}else A.update(baru.u,baru.h)})}
+ /* kabar dari aplikasi: unduh (persen), izin, pasang, gagal */
+ window.pgUpd=(st,x)=>{
+  if(st==='unduh'){persen=+x||0;tahap='Mengunduh… '+persen+'%';const a=document.getElementById('updisi'),b=document.getElementById('updket');if(a)a.style.width=persen+'%';if(b)b.textContent=tahap;return}
+  if(st==='izin'){jalan=false;if(updKotak())modal('');toast('Izinkan PinaGym memasang aplikasi, lalu kembali ke sini. Pembaruan berlanjut sendiri.');return}
+  if(st==='lanjut'){jalan=true;persen=0;tahap='Mengunduh…';if(baru)tampilUpd();return}
+  if(st==='pasang'){tahap=NAT==='windows'?'Memasang. Aplikasi akan terbuka lagi sendiri…':'Terunduh. Tekan Instal atau Update di layar pemasangan.';persen=100;jalan=NAT==='windows';if(NAT==='windows')tampilUpd();else if(updKotak())modal('');return}
+  if(st==='gagal'){jalan=false;tampilUpd(String(x||'Pembaruan gagal. Coba lagi.'))}};
+ async function cekUpdate(){if(jalan){tampilUpd();return}try{(await cari())?tampilUpd():toast('PinaGym sudah versi terbaru ('+ver()+').')}catch(e){toast('Tidak bisa memeriksa pembaruan. Periksa internet.')}}
+ /* pop-up otomatis: dicek saat dibuka lalu tiap 6 jam; tidak menyela pop-up lain atau pesanan yang sedang diisi; "Nanti" menunda 24 jam */
+ const sibuk=()=>jalan||!!document.querySelector('#modal .modal')||!!document.getElementById('ci')||(S.cart&&Object.keys(S.cart).length>0);
+ async function otomatis(){if(!navigator.onLine||jalan)return;try{if(!baru||Date.now()-(ub().t||0)>6*36e5)await cari()}catch(e){return}
+  if(baru&&!(ub().v===baru.v&&Date.now()<(ub().s||0))&&!sibuk())tampilUpd()}
+ addEventListener('DOMContentLoaded',()=>{setTimeout(otomatis,5000);setInterval(otomatis,60000*3)});
  {const _ps=P.system;P.system=()=>_ps()+`<div class="card"><h2>Aplikasi ${NAT==='android'?'Android':'Windows'}</h2><p>PinaGym ${esc(ver())} <span class="mut">(${APPV})</span></p><p class="mut">Data tersimpan di aplikasi ini dan terpisah dari versi browser. Untuk memakai data yang sama, sambungkan dengan kode sambung di menu Backup.</p><p class="pill" style="flex-wrap:wrap"><button class="btn" data-a="natcek">Periksa pembaruan</button>${NAT==='windows'?'<button class="btn ghost" data-a="natfolder">Buka folder salinan data</button>':''}</p></div>`}
 
  {const _ec=extraClick;extraClick=function(a,v,el){
@@ -71,10 +91,12 @@ const NatApp=(()=>{
   if(a==='natscan'){localStorage.setItem(KS,v);D.scanStart(v);showScanPanel();return true}
   if(a==='natcek'){cekUpdate();return true}
   if(a==='natunduh'){modal('');openWa(v);return true}
+  if(a==='updpasang'){pasang();return true}
+  if(a==='updnanti'){if(baru)us({v:baru.v,s:Date.now()+864e5});modal('');return true}
   if(a==='natfolder'){D.openDataFolder();return true}
   return _ec.apply(this,arguments)}}
 
  /* ---- warna bilah status Android, salinan harian Windows ---- */
  {const _rv=renderView;let lama='';renderView=function(){const r=_rv.apply(this,arguments);if(NAT==='android'){const m=document.querySelector('meta[name=theme-color]'),h=m&&m.content;if(h&&h!==lama){lama=h;A.bar(h)}}return r}}
  if(NAT==='windows'){const salin=()=>{try{const t=KV.get(KEY);if(t)D.backup(t)}catch(e){}};setTimeout(salin,8000);setInterval(salin,30*60000)}
- return{ver,cekUpdate,muat,REL}})();
+ return{ver,cekUpdate,otomatis,muat}})();

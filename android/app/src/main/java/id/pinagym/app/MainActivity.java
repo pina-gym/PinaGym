@@ -30,6 +30,7 @@ import android.print.PrintAttributes;
 import android.print.PrintDocumentAdapter;
 import android.print.PrintManager;
 import android.provider.MediaStore;
+import android.provider.Settings;
 import android.util.Base64;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
@@ -57,7 +58,11 @@ import org.json.JSONObject;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.security.MessageDigest;
 import java.util.Set;
 import java.util.UUID;
 
@@ -76,6 +81,8 @@ public class MainActivity extends Activity {
     private PermissionRequest camRequest;
     private ValueCallback<Uri[]> fileCallback;
     private Runnable storeOk;
+    private String[] updWait;                 // pembaruan yang menunggu izin pemasangan
+    private volatile boolean updRun;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -173,6 +180,68 @@ public class MainActivity extends Activity {
         root.removeView(web);
         web.destroy();
         super.onDestroy();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (updWait != null && canInstall()) {
+            String[] w = updWait;
+            updWait = null;
+            upd("lanjut", "");
+            startUpdate(w[0], w[1]);
+        }
+    }
+
+    private boolean canInstall() { return Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls(); }
+    private void upd(String stage, String m) { js("window.pgUpd && window.pgUpd(" + JSONObject.quote(stage) + "," + JSONObject.quote(m) + ")"); }
+
+    /** Unduh APK resmi dari Releases, cocokkan sidik jarinya, lalu buka layar pemasangan Android. */
+    private void startUpdate(final String url, final String sha256) {
+        if (updRun) { return; }
+        updRun = true;
+        new Thread(() -> {
+            try {
+                File dir = new File(getCacheDir(), "apk");
+                if (!dir.exists() && !dir.mkdirs()) { throw new IOException("folder sementara tidak dapat dibuat"); }
+                File[] old = dir.listFiles();
+                if (old != null) { for (File f : old) { f.delete(); } }
+                File out = new File(dir, "PinaGym.apk");
+                HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+                c.setConnectTimeout(20000);
+                c.setReadTimeout(30000);
+                MessageDigest md = MessageDigest.getInstance("SHA-256");
+                try {
+                    if (c.getResponseCode() != 200) { throw new IOException("server menjawab " + c.getResponseCode()); }
+                    int total = c.getContentLength(), done = 0, last = -1, n;
+                    byte[] buf = new byte[32768];
+                    try (InputStream in = c.getInputStream(); FileOutputStream os = new FileOutputStream(out)) {
+                        while ((n = in.read(buf)) > 0) {
+                            os.write(buf, 0, n);
+                            md.update(buf, 0, n);
+                            done += n;
+                            int p = total > 0 ? (int) Math.min(99L, done * 100L / total) : 0;
+                            if (p != last) { last = p; upd("unduh", String.valueOf(p)); }
+                        }
+                    }
+                } finally { c.disconnect(); }
+                StringBuilder h = new StringBuilder();
+                for (byte b : md.digest()) { h.append(String.format("%02x", b)); }
+                if (!h.toString().equals(sha256)) { out.delete(); throw new IOException("berkas tidak utuh, coba lagi"); }
+                final Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", out);
+                runOnUiThread(() -> {
+                    try {
+                        Intent i = new Intent(Intent.ACTION_VIEW);
+                        i.setDataAndType(uri, "application/vnd.android.package-archive");
+                        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(i);
+                        upd("pasang", "");
+                    } catch (Exception e) { upd("gagal", "Layar pemasangan tidak dapat dibuka."); }
+                });
+            } catch (Exception e) {
+                upd("gagal", "Pembaruan gagal: " + e.getMessage());
+            } finally { updRun = false; }
+        }).start();
     }
 
     private void back() {
@@ -285,6 +354,21 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String version() { return BuildConfig.VERSION_NAME; }
+
+        /** Pembaruan dari dalam aplikasi. Kabarnya lewat window.pgUpd. */
+        @JavascriptInterface
+        public void update(final String url, final String sha256) {
+            if (url == null || !url.matches("https://github\\.com/pina-gym/PinaGym/releases/download/android-v\\d+\\.\\d+\\.\\d+/PinaGym-\\d+\\.\\d+\\.\\d+\\.apk")
+                    || sha256 == null || !sha256.matches("[0-9a-f]{64}")) { upd("gagal", "Alamat unduhan tidak dikenali."); return; }
+            if (canInstall()) { startUpdate(url, sha256); return; }
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())));
+                    updWait = new String[]{url, sha256};
+                    upd("izin", "");
+                } catch (Exception e) { upd("gagal", "Izinkan pemasangan aplikasi dari PinaGym di Setelan, lalu coba lagi."); }
+            });
+        }
 
         @JavascriptInterface
         public void bar(final String hex) {
@@ -420,7 +504,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void btSettings() {
-            runOnUiThread(() -> { try { startActivity(new Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS)); } catch (Exception e) { toast("Tidak dapat membuka setelan Bluetooth."); } });
+            runOnUiThread(() -> { try { startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS)); } catch (Exception e) { toast("Tidak dapat membuka setelan Bluetooth."); } });
         }
     }
 }

@@ -19,7 +19,7 @@
     "appId": "id.pinagym.desktop",
     "productName": "PinaGym",
     "copyright": "Powered by PinaPOS",
-    "files": ["main.js", "preload.js", "backup.js", "serial.js", "smoke.js", "app/**/*"],
+    "files": ["main.js", "preload.js", "backup.js", "serial.js", "updater.js", "smoke.js", "app/**/*"],
     "directories": { "output": "dist", "buildResources": "build" },
     "win": { "target": "nsis", "icon": "build/icon.png" },
     "nsis": {

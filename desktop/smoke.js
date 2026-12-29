@@ -1,11 +1,12 @@
 /* Uji otomatis hasil instalasi (dijalankan GitHub Actions):
- * PinaGym.exe --smoke-test=<folder> --smoke-phase=1|2 [--smoke-printer=<nama printer uji>] */
+ * PinaGym.exe --smoke-test=<folder> --smoke-phase=1|2 [--smoke-printer=<nama printer uji>]
+ * Tahap 3 (--smoke-installer=<berkas>): memasang pembaruan dari program yang sedang berjalan. */
 'use strict';
 const { app } = require('electron');
 const fs = require('fs');
 const path = require('path');
 
-exports.run = function (win, backup, dir, phase, printer) {
+exports.run = function (win, backup, dir, phase, printer, installer, runInstaller) {
   const result = { phase, checks: {}, console: [] };
   const finish = code => { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, 'result-' + phase + '.json'), JSON.stringify(result, null, 2)); app.exit(code); };
   const fail = e => { result.error = String((e && e.stack) || e); finish(1); };
@@ -26,6 +27,12 @@ exports.run = function (win, backup, dir, phase, printer) {
       check('penyimpananTetap', await js("KV.mode === 'idb'"));
       await js("(f => { f.querySelector('[name=username]').value='admin'; f.querySelector('[name=password]').value='admin123'; f.requestSubmit(); })(document.querySelector('form[data-f=login]')); 1");
       check('bisaMasuk', await wait('!!S.user'));
+      if (phase === '3') {
+        await js("window.pgUpd('unduh', 40); 1");
+        check('alamatAsingDitolak', await js("new Promise(r => { const f = window.pgUpd; window.pgUpd = (s, x) => { window.pgUpd = f; r(s === 'gagal' && /tidak dikenali/.test(x)); }; window.PinaDesktop.update('https://contoh.com/x.exe', 'a'.repeat(64)); })"));
+        fs.writeFileSync(path.join(dir, 'result-3.json'), JSON.stringify(result, null, 2));
+        runInstaller(installer); return;
+      }
       if (phase === '1') {
         await js("S.settings.gym_name='Uji Gym'; S.settings.theme_color='pina'; persist(); render(); KV.flush().then(() => 1)");
       } else {
