@@ -153,3 +153,5 @@ input[type=file]{width:100%;padding:10px}.form>*,.fl>*{min-width:0}.form{grid-te
 .cth.pina{background:#131417!important}.cth.pina i{background:#282d32!important}.cth.pina em{background:#3a4147}
 /* daftar printer di aplikasi Android dan Windows */
 .natp{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;margin:0 0 6px;padding:11px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer}.natp small{color:var(--mut);flex:none}.natp.on{border-color:var(--brand);background:var(--brand-soft)}
+/* halaman masuk: logo, nama gym, dan judul rata tengah */
+.lbox>.pgm{margin:0 auto 12px}.lbox .brand,.lbox .brand:has(.blg){flex-direction:column;align-items:center;justify-content:center;text-align:center;max-width:none;gap:12px}.lbox .brand{font-size:18px;font-weight:700;color:var(--ink);line-height:1.35;overflow-wrap:anywhere;padding-bottom:6px!important}.lbox h1{text-align:center;font-size:21px;margin-bottom:16px}.lbox .blg{max-width:200px;max-height:104px}
