@@ -78,7 +78,7 @@ addEventListener('appinstalled',()=>{window._ip=null;render()});
 function installApp(){const e=window._ip;if(!e)return;e.prompt();e.userChoice.finally(()=>{window._ip=null;render()})}
 ['online','offline'].forEach(ev=>addEventListener(ev,()=>{const n=$('#net');if(n){n.textContent=navigator.onLine?'Online':'Offline';n.className='bd '+(navigator.onLine?'b-ok':'b-warn')}}));
 
-const APPV='v52';
+const APPV='v53';
 const trainerOf=u=>u&&u.tid?S.trainers.find(t=>t.id===u.tid):null;
 const eff=()=>S.rolePerms[S.user.role];
 const can=p=>{const e=eff();return[].concat(p).some(x=>e.has(x))};
@@ -153,7 +153,7 @@ const allowed=k=>{const m=MENU.find(x=>x[0]===k);if(m&&k==='security'&&S.user&&S
 function render(){renderView();persist()}
 function renderView(){
  const root=$('#root');
- if(!S.user){const hint=S.users.some(u=>u.def&&u.on);root.innerHTML=`<div class="login"><form class="lbox" data-f="login">${LG()?"":PGM()}<div class="brand" style="padding:0 0 14px"><b>P</b>${esc(S.settings.gym_name)}</div><h1>Masuk</h1>${S.msg?`<div class="note" style="background:var(--err-bg);color:var(--err)">${esc(S.msg)}</div>`:''}<div class="form"><label>Username<input name="username" autocomplete="username" required autofocus></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button class="btn">Masuk</button><button type="button" class="btn ghost" data-a="forgot">Lupa password?</button>${window._ip?'<button type="button" class="btn ghost" data-a="install">Pasang aplikasi</button>':''}</div></form></div>`;S.msg='';return}
+ if(!S.user){const hint=S.users.some(u=>u.def&&u.on);root.innerHTML=`<div class="login"><form class="lbox" data-f="login"><div class="lkop">${LG()?"":PGM()}<div class="brand" style="padding:0 0 14px"><b>P</b>${esc(S.settings.gym_name)}</div></div><h1>Masuk</h1>${S.msg?`<div class="note" style="background:var(--err-bg);color:var(--err)">${esc(S.msg)}</div>`:''}<div class="form"><label>Username<input name="username" autocomplete="username" required autofocus></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button class="btn">Masuk</button><button type="button" class="btn ghost" data-a="forgot">Lupa password?</button>${window._ip?'<button type="button" class="btn ghost" data-a="install">Pasang aplikasi</button>':''}</div></form></div>`;S.msg='';return}
  if(S.page==='lain'&&lebarL()){S.page='dashboard';try{history.replaceState(null,'',location.pathname+'#dashboard')}catch(e){}} /* grid menu hanya untuk HP; di layar lebar menunya di samping */
  const k=S.page,pg=P[k]||P.dashboard,m=MENU.find(x=>x[0]===k)||MENU[0];
  const body=allowed(k)?safePage(pg):deny();

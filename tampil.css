@@ -99,7 +99,7 @@ th{text-transform:none;letter-spacing:0;font-size:13px}td,th{padding:11px 10px}
 .content::after{letter-spacing:0;opacity:1;font-size:13px}
 .bottom{display:none}
 @media(max-width:1024px){.who{display:none}}
-@media(max-width:699px){
+@media(max-width:639px){
  .top{padding:12px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px));border-radius:0 0 26px 26px}.top.lap{padding-bottom:60px}
  .brand,.keluar,.side{display:none}.login .brand{display:flex}.top h1{display:block;order:0;flex:1;margin:0;font-size:20px;font-weight:700}.topin{gap:10px}
  .top #net.b-ok{display:none}
@@ -128,10 +128,10 @@ input[type=file]{width:100%;padding:10px}.form>*,.fl>*{min-width:0}.form{grid-te
 /* logo gym: selalu di atas alas putih supaya aman di semua tema */
 .lgt{flex:none;display:grid;place-items:center;height:44px;min-width:44px;max-width:132px;padding:5px 7px;border-radius:12px;background:#fff}.lgt img{display:block;max-width:118px;max-height:34px;object-fit:contain}
 .top .blg{display:none}.lbox .brand:has(.blg){flex-direction:column;align-items:flex-start;max-width:none;gap:12px}.lbox .blg{width:auto;height:auto;max-width:190px;max-height:84px;margin:0;padding:8px;border-radius:12px;background:#fff}
-@media(max-width:699px){.lgt.sub{display:none}.lgt{max-width:112px}.lgt img{max-width:98px}}
+@media(max-width:639px){.lgt.sub{display:none}.lgt{max-width:112px}.lgt img{max-width:98px}}
 /* layar lebar: menu daftar di samping */
 .side::after{display:none}
-@media(min-width:700px){
+@media(min-width:640px){
 .app{display:flex;align-items:stretch}.main{flex:1;min-width:0}
 .side{position:sticky;top:0;width:232px;height:100vh;height:100dvh;flex:none;transform:none;background:var(--surface);color:var(--ink);border-right:1px solid var(--line)}
 .sbr{display:flex;align-items:center;gap:10px;min-height:76px;padding:12px 20px}.sbr b{font-size:18px;line-height:1.25;overflow-wrap:anywhere}.sbr .lgt{padding:0;background:none;max-width:84px}.sbr .lgt img{max-width:84px}[data-theme="dark"] .sbr .lgt{background:#fff;padding:5px 7px}
@@ -146,20 +146,27 @@ input[type=file]{width:100%;padding:10px}.form>*,.fl>*{min-width:0}.form{grid-te
 .pgm{display:block;flex:none;width:58px;height:auto}.pgm .p1{fill:var(--brand-d)}.pgm .p2{fill:var(--ink)}.pgm .p3{fill:var(--mut)}
 .lgt.tnd,.sbr .lgt.tnd{padding:0;background:none;max-width:none}
 .top .pgm .p1{fill:var(--head-ink);opacity:.62}.top .pgm .p2{fill:var(--head-ink)}.top .pgm .p3{fill:var(--head-ink);opacity:.72}
-.lbox>.pgm{width:128px;margin:0 0 14px}
+.lbox .pgm{width:128px;margin:0 0 14px}
 /* tema PinaGym: tanda memakai warna logo asli di atas arang */
 .t-pina .pgm .p1{fill:#c8ff00;opacity:1}.t-pina .pgm .p2{fill:#fff}.t-pina .pgm .p3{fill:#c4c5c8;opacity:1}
-.t-pina .lbox>.pgm{width:156px;padding:14px;border-radius:16px;background:#131417}.t-pina .sbr .pgm{width:66px;padding:7px 6px;border-radius:10px;background:#1f2428}
+.t-pina .lbox .pgm{width:156px;padding:14px;border-radius:16px;background:#131417}.t-pina .sbr .pgm{width:66px;padding:7px 6px;border-radius:10px;background:#1f2428}
 .cth.pina{background:#131417!important}.cth.pina i{background:#282d32!important}.cth.pina em{background:#3a4147}
 /* daftar printer di aplikasi Android dan Windows */
 .natp{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;margin:0 0 6px;padding:11px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer}.natp small{color:var(--mut);flex:none}.natp.on{border-color:var(--brand);background:var(--brand-soft)}
 /* halaman masuk: logo, nama gym, dan judul rata tengah */
-.lbox>.pgm{margin:0 auto 12px}.lbox .brand,.lbox .brand:has(.blg){flex-direction:column;align-items:center;justify-content:center;text-align:center;max-width:none;gap:12px}.lbox .brand{font-size:18px;font-weight:700;color:var(--ink);line-height:1.35;overflow-wrap:anywhere;padding-bottom:6px!important}.lbox h1{text-align:center;font-size:21px;margin-bottom:16px}.lbox .blg{max-width:200px;max-height:104px}
+.lbox .pgm{margin:0 auto 12px}.lbox .brand,.lbox .brand:has(.blg){flex-direction:column;align-items:center;justify-content:center;text-align:center;max-width:none;gap:12px}.lbox .brand{font-size:18px;font-weight:700;color:var(--ink);line-height:1.35;overflow-wrap:anywhere;padding-bottom:6px!important}.lbox h1{text-align:center;font-size:21px;margin-bottom:16px}.lbox .blg{max-width:200px;max-height:104px}
 /* tablet dan HP yang dimiringkan: menu samping lebih ramping, isi satu kolom */
-@media(min-width:700px) and (max-width:1023px){
+@media(min-width:640px) and (max-width:1023px){
  .side{width:208px}.sbr{min-height:68px;padding:10px 14px}.sbr b{font-size:14.5px}.sbr .pgm,.t-pina .sbr .pgm{width:54px}.side nav{padding:0 10px 20px}.nv{gap:10px;padding:8px 10px}
  .top{padding-left:20px;padding-right:max(20px,env(safe-area-inset-right,0px))}.content{padding-left:20px;padding-right:max(20px,env(safe-area-inset-right,0px))}
  .dua{grid-template-columns:minmax(0,1fr);gap:0}.dua>div:last-child{order:-1}.top #net.b-ok{display:none}
  .paybar{right:20px;bottom:18px}
 }
-@media(min-width:700px) and (max-height:480px){.sbr{min-height:56px;padding-top:8px;padding-bottom:6px}.nv{min-height:38px;padding-top:6px;padding-bottom:6px}.top{padding-top:8px;padding-bottom:12px}.login{padding-top:24px;padding-bottom:24px}.login::before{height:120px}}
+@media(min-width:640px) and (max-height:480px){.sbr{min-height:56px;padding-top:8px;padding-bottom:6px}.nv{min-height:38px;padding-top:6px;padding-bottom:6px}.top{padding-top:8px;padding-bottom:12px}.login{padding-top:24px;padding-bottom:24px}.login::before{height:120px}}
+/* halaman masuk di layar pendek (HP miring, emulator, DPI tinggi): logo di kiri, isian di kanan, muat tanpa digulir */
+@media(min-width:560px) and (max-height:560px){
+ .login{min-height:100dvh;align-content:center;padding-top:10px;padding-bottom:10px}.login::before{height:45%}
+ .lbox{max-width:680px;padding:16px 22px 12px;display:grid;grid-template-columns:minmax(150px,210px) minmax(0,1fr);column-gap:26px;align-items:center}
+ .lbox>*{grid-column:2}.lbox .lkop{grid-column:1;grid-row:1/span 5}.lbox .brand{padding-bottom:0!important;font-size:17px}
+ .lbox h1{font-size:19px;margin:0 0 6px;text-align:left}.lbox .note{margin-bottom:6px;padding:6px 10px;font-size:14px}.lbox .form{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}.lbox .form label{grid-column:1/-1;gap:3px;font-size:13.5px}.lbox input,.lbox .btn{min-height:40px;padding-top:7px;padding-bottom:7px}.lbox::after{grid-column:2;margin-top:8px}
+}
