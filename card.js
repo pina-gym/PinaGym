@@ -9,20 +9,38 @@ const BOX=()=>!!(S.settings&&S.settings.logo_box);
 const LOGOP=()=>{const s=S.settings;return BOX()?(s.logo_j||s.logo):(s.logo_c||s.logo_j||s.logo)}; // versi JPEG untuk PDF
 function jpg(u){try{const b=atob(String(u).split(',')[1]||'');let i=2,w=0,h=0,c=3;while(i<b.length){if(b.charCodeAt(i)!==255){i++;continue}const mk=b.charCodeAt(i+1);if(mk>=0xc0&&mk<=0xc2){h=b.charCodeAt(i+5)*256+b.charCodeAt(i+6);w=b.charCodeAt(i+7)*256+b.charCodeAt(i+8);c=b.charCodeAt(i+9);break}i+=2+b.charCodeAt(i+2)*256+b.charCodeAt(i+3)}return w&&h?{bin:b,w,h,c}:null}catch(e){return null}}
 const LB={x:W-56-132,y:34,s:132}; // kotak putih logo di kartu
+/* lebar huruf Helvetica/Arial (per 1000) supaya teks panjang bisa diukur sama persis di layar dan PDF */
+const LBR={b:[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584],r:[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584]};
+const lebar=(t,z,k)=>[...lat(t)].reduce((a,c)=>a+(LBR[k][c.charCodeAt(0)-32]||600),0)*z/1000;
+const potong=(t,z,k,mx)=>{if(lebar(t,z,k)<=mx)return t;let a=[...t];while(a.length&&lebar(a.join('')+'...',z,k)>mx)a.pop();return a.join('').trimEnd()+'...'};
+/* satu baris dikecilkan dari z1 sampai z2; kalau tetap tidak muat dan boleh dua baris, dipecah di spasi yang paling seimbang */
+function muat(t,mx,k,z1,z2,d1,d2){t=String(t==null?'':t).trim().replace(/\s+/g,' ');
+ for(let z=z1;z>=z2;z--)if(lebar(t,z,k)<=mx)return{z,b:[t]};
+ if(!d1)return{z:z2,b:[potong(t,z2,k,mx)]};
+ const w=t.split(' ');let best=null;for(let i=1;i<w.length;i++){const a=w.slice(0,i).join(' '),b=w.slice(i).join(' '),l=Math.max(lebar(a,1,k),lebar(b,1,k));if(!best||l<best.l)best={l,b:[a,b]}}
+ if(!best)return{z:d2,b:[potong(t,d2,k,mx)]};
+ const z=Math.max(d2,Math.min(d1,Math.floor(mx/best.l)));if(best.l*z<=mx)return{z,b:best.b};
+ let a='',i=0;while(i<w.length&&lebar(a?a+' '+w[i]:w[i],z,k)<=mx){a=a?a+' '+w[i]:w[i];i++}
+ return a?{z,b:[a,potong(w.slice(i).join(' '),z,k,mx)]}:{z,b:[potong(t,z,k,mx)]}}
+/* posisi semua teks yang panjangnya bisa berubah: [x,y,ukuran,tebal,isi] */
+function tata(m,o,qx){
+ const g=muat(o.gym,(LOGO()?LB.x-20:W-56)-56,'b',46,36,40,24),n=muat(m.name,qx-28-56,'b',44,34,38,24),p=muat(o.pkg,230,'r',30,19),e=muat(o.end,qx-28-300,'r',30,19);
+ const g2=g.b.length>1,gy=g2?[44+g.z*.8,44+g.z*1.92]:[92],n2=n.b.length>1,ny=n2?[266-n.z*1.12,266]:[268];
+ return{gym:g.b.map((t,i)=>[56,Math.round(gy[i]),g.z,t]),sub:g2?Math.round(gy[1]+38):132,nama:n.b.map((t,i)=>[56,Math.round(ny[i]),n.z,t]),pkg:[56,432,p.z,p.b[0]],end:[300,432,e.z,e.b[0]]}}
 function svg(m,o){ // o: {gym,pkg,end,status}
  const q=QR.matrix(m.code,'M'),n=q.length,cell=Math.floor(250/(n+2)),qs=cell*(n+2),qx=W-qs-56,qy=H-qs-56;
  let mods='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q[r][c])mods+=`M${qx+(c+1)*cell} ${qy+(r+1)*cell}h${cell}v${cell}h-${cell}z`;
- const nm=xe(m.name.length>26?m.name.slice(0,25)+'…':m.name);
+ const tt=tata(m,o,qx),tx=(a,b)=>`<text x="${a[0]}" y="${a[1]}" font-family="Arial,Helvetica,sans-serif" font-size="${a[2]}"${b?' font-weight="700"':''} fill="#fff">${xe(a[3])}</text>`;
  return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="mcard" role="img" aria-label="Kartu member ${xe(m.name)}">
 <defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f172a"/><stop offset="1" stop-color="#1e3a5f"/></linearGradient></defs>
 <rect width="${W}" height="${H}" rx="34" fill="url(#cg)"/><rect x="0" y="0" width="14" height="${H}" fill="#f59e0b"/>
-<text x="56" y="92" font-family="Arial,Helvetica,sans-serif" font-size="46" font-weight="700" fill="#fff">${xe(o.gym)}</text>
-<text x="56" y="132" font-family="Arial,Helvetica,sans-serif" font-size="22" fill="#94a3b8" letter-spacing="3">KARTU MEMBER</text>
-<text x="56" y="268" font-family="Arial,Helvetica,sans-serif" font-size="44" font-weight="700" fill="#fff">${nm}</text>
+${tt.gym.map(a=>tx(a,1)).join('')}
+<text x="56" y="${tt.sub}" font-family="Arial,Helvetica,sans-serif" font-size="22" fill="#94a3b8" letter-spacing="3">KARTU MEMBER</text>
+${tt.nama.map(a=>tx(a,1)).join('')}
 <text x="56" y="${H-30}" font-family="Arial,Helvetica,sans-serif" font-size="17" fill="#64748b">Powered by PinaPOS</text>
 <text x="56" y="318" font-family="Courier New,monospace" font-size="38" font-weight="700" fill="#f59e0b">${xe(m.code)}</text>
-<text x="56" y="400" font-family="Arial,Helvetica,sans-serif" font-size="22" fill="#94a3b8">PAKET</text><text x="56" y="432" font-family="Arial,Helvetica,sans-serif" font-size="30" fill="#fff">${xe(o.pkg)}</text>
-<text x="300" y="400" font-family="Arial,Helvetica,sans-serif" font-size="22" fill="#94a3b8">BERLAKU S/D</text><text x="300" y="432" font-family="Arial,Helvetica,sans-serif" font-size="30" fill="#fff">${xe(o.end)}</text>
+<text x="56" y="400" font-family="Arial,Helvetica,sans-serif" font-size="22" fill="#94a3b8">PAKET</text>${tx(tt.pkg)}
+<text x="300" y="400" font-family="Arial,Helvetica,sans-serif" font-size="22" fill="#94a3b8">BERLAKU S/D</text>${tx(tt.end)}
 <rect x="${qx}" y="${qy}" width="${qs}" height="${qs}" rx="12" fill="#fff"/><path d="${mods}" fill="#0f172a"/>${LOGO()?`${BOX()?`<rect x="${LB.x}" y="${LB.y}" width="${LB.s}" height="${LB.s}" rx="16" fill="#fff"/>`:''}<image href="${LOGO()}" x="${LB.x+8}" y="${LB.y+8}" width="${LB.s-16}" height="${LB.s-16}" preserveAspectRatio="xMidYMid meet"/>`:''}</svg>`}
 
 /* isi halaman kartu (satuan poin, titik asal kiri-bawah kartu 85,6 x 54 mm) */
@@ -34,9 +52,9 @@ function pcontent(m,o){
  let c='';
  c+=`0.059 0.090 0.165 rg 0 0 ${pw.toFixed(2)} ${ph.toFixed(2)} re f\n0.961 0.620 0.043 rg 0 0 ${L(14)} ${ph.toFixed(2)} re f\n`;
  const T=(x,y,size,font,rgb,t)=>`BT /${font} ${(size*s).toFixed(2)} Tf ${rgb} rg ${X(x)} ${Y(y)} Td (${lat(t).replace(/[\\()]/g,'\\$&')}) Tj ET\n`;
- const nm=m.name.length>26?m.name.slice(0,25):m.name;
- c+=T(56,92,46,'F2','1 1 1',o.gym)+T(56,132,22,'F1','0.58 0.64 0.72','KARTU MEMBER')+T(56,268,44,'F2','1 1 1',nm)+T(56,318,38,'F2','0.961 0.620 0.043',m.code)
-  +T(56,400,22,'F1','0.58 0.64 0.72','PAKET')+T(56,432,30,'F1','1 1 1',o.pkg)+T(56,H-30,17,'F1','0.39 0.45 0.55','Powered by PinaPOS')+T(300,400,22,'F1','0.58 0.64 0.72','BERLAKU S/D')+T(300,432,30,'F1','1 1 1',o.end);
+ const tt=tata(m,o,qx),tx=(a,f)=>T(a[0],a[1],a[2],f,'1 1 1',a[3]);
+ c+=tt.gym.map(a=>tx(a,'F2')).join('')+T(56,tt.sub,22,'F1','0.58 0.64 0.72','KARTU MEMBER')+tt.nama.map(a=>tx(a,'F2')).join('')+T(56,318,38,'F2','0.961 0.620 0.043',m.code)
+  +T(56,400,22,'F1','0.58 0.64 0.72','PAKET')+tx(tt.pkg,'F1')+T(56,H-30,17,'F1','0.39 0.45 0.55','Powered by PinaPOS')+T(300,400,22,'F1','0.58 0.64 0.72','BERLAKU S/D')+tx(tt.end,'F1');
  c+=`1 1 1 rg ${X(qx)} ${Y(qy+qs)} ${L(qs)} ${L(qs)} re f\n0.059 0.090 0.165 rg\n`;
  for(let r=0;r<n;r++)for(let cc=0;cc<n;cc++)if(q[r][cc])c+=`${X(qx+(cc+1)*cell)} ${Y(qy+(r+2)*cell)} ${L(cell)} ${L(cell)} re f\n`;
  const lg=LOGO()?jpg(LOGOP()):null;
