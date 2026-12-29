@@ -22,11 +22,11 @@ cat uji-apk/pos.txt
 U=$(sed -n 1p uji-apk/pos.txt); W=$(sed -n 2p uji-apk/pos.txt)
 adb shell input tap $U; sleep 1; adb shell input text admin
 adb shell input tap $W; sleep 1; adb shell input text admin123; adb shell input keyevent 66
-tunggu "Uang masuk hari ini"
+tunggu "Perlu diingatkan"
 sleep 3; layar 2-hari-ini
 adb shell am force-stop $P; sleep 1
 adb shell am start -W -n $P/.MainActivity
-tunggu "Masuk\|Uang masuk hari ini"
+tunggu "Masuk\|Perlu diingatkan"
 sleep 2; layar 3-buka-lagi
 if adb logcat -d | grep -E "FATAL EXCEPTION" -A8 | grep -q "$P"; then echo "Aplikasi berhenti sendiri"; adb logcat -d | grep -A20 "FATAL EXCEPTION"; exit 1; fi
 rm -f uji-apk/u.xml uji-apk/pos.txt

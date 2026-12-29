@@ -28,4 +28,4 @@ while [ $i -lt 90 ]; do
 done
 adb exec-out screencap -p > uji-apk/pembaruan.png || true
 if [ "$(versi)" = "1.0.0" ]; then echo "GAGAL memperbarui"; grep -o 'text="[^"]\+"' uji-apk/u.xml | head -40; adb logcat -d | grep -iE "AndroidRuntime|PackageInstaller|pinagym" | tail -40; exit 1; fi
-sleep 2; adb shell am start -W -n $P/.MainActivity; sleep 8; dump; grep -q "Masuk\|Uang masuk" uji-apk/u.xml && echo "aplikasi terbuka setelah pembaruan"
+sleep 2; adb shell am start -W -n $P/.MainActivity; sleep 8; dump; grep -q "Masuk\|Uang masuk\|Perlu diingatkan" uji-apk/u.xml && echo "aplikasi terbuka setelah pembaruan"

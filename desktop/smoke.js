@@ -38,7 +38,7 @@ exports.run = function (win, backup, dir, phase, printer, installer, runInstalle
       } else {
         check('dataMasihAda', await js("S.settings.gym_name === 'Uji Gym' && S.settings.theme_color === 'pina'"));
       }
-      check('hurufLokal', await js("document.fonts.load('600 16px \"Plus Jakarta Sans\"').then(f => f.length > 0)"));
+      check('hurufLokal', await js("document.fonts.load('600 16px \"Geist\"').then(f => f.length > 0)"));
       check('pembacaQR', await js('loadJsQR()'));
       check('kunciKode', await js("SAM.verify('PNP2.x.y').then(v => v === null)"));
       const halaman = await js("MENU.filter(m => allowed(m[0])).map(m => m[0])");
