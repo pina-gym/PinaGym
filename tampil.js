@@ -81,8 +81,10 @@ const LAIN=[['Member',[['register','Daftar baru','adduser'],['extend','Perpanjan
  ['Tim',[['trainers','Trainer','bar'],['tsessions','Sesi trainer','cal'],['payroll','Gaji','cash'],['users','Pengguna','team'],['permissions','Hak akses','lock']]],
  ['Pengaturan',[['gym','Profil gym','gymhome'],['theme','Tema warna','palet'],['system','Sistem','cog'],['backup','Backup','cloud'],['activity','Aktivitas','list'],['security','Uji akses','shield']]]];
 const menuGrup=()=>{const ada=new Set(LAIN.flatMap(g=>g[1].map(x=>x[0]))),sisa=MENU.filter(m=>!ada.has(m[0])&&!['dashboard','lain'].includes(m[0])).map(m=>[m[0],m[1],m[3]]);return[...LAIN,['Menu lain',sisa]]};
-/* layar lebar: daftar menu di samping. HP dan tablet kecil: menu bawah + grid ikon */
-const lebarL=()=>matchMedia('(min-width:901px)').matches;
+/* layar lebar: daftar menu di samping. HP tegak: menu bawah + grid ikon */
+const lebarL=()=>matchMedia('(min-width:700px)').matches;
+/* layar diputar atau jendela diubah lebarnya: tata letak menu disesuaikan saat itu juga */
+try{matchMedia('(min-width:700px)').addEventListener('change',()=>{if(S.user&&!document.querySelector('#modal .modal'))render()})}catch(e){}
 function sisiMenu(k){const b=x=>`<button class="nv${x[0]===k?' on':''}" data-a="go" data-v="${x[0]}"${x[0]===k?' aria-current="page"':''}>${ico(x[2])}<span>${esc(x[1])}</span></button>`,ut=mainTabs().filter(t=>t[0]!=='lain');
  return`<aside class="side"><div class="sbr">${LG()?`<span class="lgt"><img src="${LG()}" alt=""></span>`:`<span class="lgt tnd">${PGM()}</span>`}<b>${esc(S.settings.gym_name)}</b></div><nav aria-label="Menu">${ut.map(b).join('')}${menuGrup().map(([j,L])=>[j,L.filter(x=>allowed(x[0])&&!ut.some(u=>u[0]===x[0]))]).filter(g=>g[1].length).map(([j,L])=>`<div class="grp">${j}</div>${L.map(b).join('')}`).join('')}<p class="mut vr">PinaGym ${APPV}</p></nav></aside>`}
 P.lain=()=>{const tb=mainTabs().map(t=>t[0]);
