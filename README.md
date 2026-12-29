@@ -51,7 +51,7 @@ python3 -m http.server 8080
 Service worker dan hash password butuh `https://` atau `localhost`.
 
 ## Struktur
-- `index.html`, `app.css`, `app.js`, `ui.js`: aplikasi; `tampil.js`, `tampil.css`: tampilan v45 (menu utama, Hari ini, kartu member, menu Lainnya) dan tema warna; `sync.js`: koneksi server dan backup; `sambung.js`: kode sambung; `syncdb.js`: sinkron; `ext.js`: konfirmasi, pilih banyak, backup; `card.js`, `qr.js`: kartu member; `scan.js`: scanner; `print.js`: printer struk; `pay.js`: trainer dan gaji; `xlsx.js`: export Excel; `extra.js`: promo, opname, WhatsApp massal
+- `index.html`, `app.css`, `app.js`, `ui.js`: aplikasi; `tampil.js`, `tampil.css`: tampilan (menu samping di layar lebar, menu bawah dan grid ikon di HP, Hari ini, kartu member) dan tema warna; `sync.js`: koneksi server dan backup; `sambung.js`: kode sambung; `syncdb.js`: sinkron; `ext.js`: konfirmasi, pilih banyak, backup; `card.js`, `qr.js`: kartu member; `scan.js`: scanner; `print.js`: printer struk; `pay.js`: trainer dan gaji; `xlsx.js`: export Excel; `extra.js`: promo, opname, WhatsApp massal
 - `manifest.webmanifest`, `sw.js`, `icons/`: PWA dan mode offline
 - `supabase/`: `backup.sql` (tabel backup) dan panduan; `legacy-schema.sql` = skema sinkron lama (tidak dipakai lagi)
 - `php/`: versi PHP + SQLite untuk XAMPP (validasi izin di server). Lihat `php/README.md`.
