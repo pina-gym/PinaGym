@@ -66,15 +66,18 @@ jobs:
           }
           # pembaruan dari dalam aplikasi: installer berjalan diam-diam lalu program terbuka lagi sendiri
           $setup = (Resolve-Path "desktop/dist/PinaGym-Setup-$env:VER.exe").Path
-          $ulang = if ($env:GITHUB_REF -eq 'refs/heads/main') { 1 } else { 5 }
+          . ./desktop/uji-jendela.ps1
+          $ulang = if ($env:GITHUB_REF -eq 'refs/heads/main') { 1 } else { 8 }
           for ($k = 1; $k -le $ulang; $k++) {
             $p = Start-Process $exe.FullName -ArgumentList @("--smoke-test=$out", "--smoke-phase=3", "`"--smoke-installer=$setup`"") -PassThru
             $null = $p.Handle
             if (-not $p.WaitForExit(60000)) { $p.Kill(); throw 'Program tidak menutup diri saat memasang pembaruan' }
             if ($k -eq 1) { Get-Content (Join-Path $out 'result-3.json') }
-            $lagi = $null
-            for ($i = 0; $i -lt 120 -and -not $lagi; $i++) { Start-Sleep 1; $lagi = Get-Process PinaGym -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -eq 'PinaGym' } }
-            if (-not $lagi) { Get-CimInstance Win32_Process -Filter "Name like 'PinaGym%'" | Format-List ProcessId, ParentProcessId, CommandLine, CreationDate; throw 'Jendela program tidak muncul lagi setelah pembaruan' }
+            $lagi = $false
+            for ($i = 0; $i -lt 120 -and -not $lagi; $i++) { Start-Sleep 1; $lagi = Test-JendelaTampil }
+            $judul = @(Get-Process PinaGym -ErrorAction SilentlyContinue | Where-Object MainWindowTitle | ForEach-Object MainWindowTitle) -join ','
+            Write-Host "Jendela (judul menurut Windows: '$judul'):"; Get-JendelaPinaGym | ForEach-Object { Write-Host "  J $_" }
+            if (-not $lagi) { throw 'Jendela program tidak muncul lagi setelah pembaruan' }
             Write-Host "Ulangan ${k}: pembaruan terpasang dan jendela terbuka lagi setelah $i detik"
             Get-Process PinaGym -ErrorAction SilentlyContinue | Stop-Process -Force
             Start-Sleep 3
