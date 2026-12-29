@@ -144,3 +144,7 @@ input[type=file]{width:100%;padding:10px}.form>*,.fl>*{min-width:0}.form{grid-te
 .lgt.tnd,.sbr .lgt.tnd{padding:0;background:none;max-width:none}
 .top .pgm .p1{fill:var(--head-ink);opacity:.62}.top .pgm .p2{fill:var(--head-ink)}.top .pgm .p3{fill:var(--head-ink);opacity:.72}
 .lbox>.pgm{width:128px;margin:0 0 14px}
+/* tema PinaGym: tanda memakai warna logo asli di atas arang */
+.t-pina .pgm .p1{fill:#c8ff00;opacity:1}.t-pina .pgm .p2{fill:#fff}.t-pina .pgm .p3{fill:#c4c5c8;opacity:1}
+.t-pina .lbox>.pgm{width:156px;padding:14px;border-radius:16px;background:#131417}.t-pina .sbr .pgm{width:66px;padding:7px 6px;border-radius:10px;background:#1f2428}
+.cth.pina{background:#131417!important}.cth.pina i{background:#282d32!important}.cth.pina em{background:#3a4147}

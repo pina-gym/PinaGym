@@ -162,7 +162,7 @@ function extraSubmit(k,d,f){
 
 /* ---------- tema warna (bebas pilih) ---------- */
 /* nama lama tetap dikenali supaya pilihan warna yang sudah tersimpan tidak berubah */
-const PRESET={baja:['Biru baja','#465a6c','Solid'],biru:['Biru','#1f55c4','Solid'],teal:['Teal','#0b756b','Solid'],hijau:['Hijau','#1b7a41','Solid'],amber:['Kuning','#edb32b','Solid'],oranye:['Oranye','#c2480a','Solid'],merah:['Merah','#b92525','Solid'],pink:['Pink','#b82563','Solid'],ungu:['Ungu','#6a35c9','Solid'],arang:['Arang','#34383c','Solid'],
+const PRESET={pina:['PinaGym','#c8ff00','Sesuai logo'],baja:['Biru baja','#465a6c','Solid'],biru:['Biru','#1f55c4','Solid'],teal:['Teal','#0b756b','Solid'],hijau:['Hijau','#1b7a41','Solid'],amber:['Kuning','#edb32b','Solid'],oranye:['Oranye','#c2480a','Solid'],merah:['Merah','#b92525','Solid'],pink:['Pink','#b82563','Solid'],ungu:['Ungu','#6a35c9','Solid'],arang:['Arang','#34383c','Solid'],
 gandum:['Kuning gandum','#e8d394','Kalem'],daun:['Hijau daun','#b7ccad','Kalem'],langit:['Biru langit','#adc5d8','Kalem'],lavender:['Lavender','#c6bcda','Kalem'],mawar:['Mawar','#e4c0c4','Kalem'],bata:['Bata','#dfb59d','Kalem']};
 const OLDC={abu:'#334155'};
 const hex2=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(h||'');if(!m)return null;const n=parseInt(m[1],16);return[n>>16,(n>>8)&255,n&255]};
@@ -171,7 +171,11 @@ const mixc=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 const lumi=a=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(a[0])+.7152*f(a[1])+.0722*f(a[2])};
 const kontras=(a,b)=>{const x=lumi(a),y=lumi(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
 /* dari satu warna dasar dihitung semua warna lain, teks selalu dijaga tetap terbaca */
-function palette(h){const c=hex2(h);if(!c)return null;const W=[255,255,255],K=[18,17,15],INK=[43,39,32];
+/* tema PinaGym: arang, hijau lime dan putih seperti logonya, warnanya tetap (tidak dihitung) */
+const PINA={L:'--brand:#c8ff00;--brand-d:#4b5f00;--brand-soft:#eef6cf;--brand-ink:#14161a;--head:#1f2428;--head-ink:#ffffff;--bg:#f6f7f4;--surface:#ffffff;--line:#e1e4da;--ink:#1c1f22;--mut:#5a6067',
+ D:'--brand:#c8ff00;--brand-d:#c8ff00;--brand-soft:#2d3419;--brand-ink:#14161a;--head:#282d32;--head-ink:#ffffff;--bg:#131417;--surface:#1e2225;--line:#343a3f;--ink:#f1f3f4;--mut:#a9b0b6',head:'#1f2428',headD:'#282d32'};
+const temaPina=()=>themeHex()===PRESET.pina[1];
+function palette(h){if(h===PRESET.pina[1])return PINA;const c=hex2(h);if(!c)return null;const W=[255,255,255],K=[18,17,15],INK=[43,39,32];
  const on=bg=>{const L=[mixc(INK,bg,.06),W,[12,11,10]];return L.find(x=>kontras(x,bg)>=4.6)||L.sort((a,b)=>kontras(b,bg)-kontras(a,bg))[0]};
  const teks=(bg,ke)=>{let t=c;for(let i=0;i<20&&kontras(t,bg)<5.2;i++)t=mixc(t,ke,.12);return t};
  const abu=mixc(c,Array(3).fill((c[0]+c[1]+c[2])/3),.35),pekat=lumi(c)<.45||Math.max(...c)-Math.min(...c)>150,soft=mixc(c,W,pekat?.88:.72),bgL=mixc(c,W,pekat?.965:.94);
@@ -180,9 +184,9 @@ function palette(h){const c=hex2(h);if(!c)return null;const W=[255,255,255],K=[1
  return{L:v({brand:c,'brand-d':teks(soft,[0,0,0]),'brand-soft':soft,'brand-ink':on(c),head:c,'head-ink':on(c),bg:bgL,surface:'#ffffff',line:mixc(abu,W,pekat?.84:.72),ink:pekat?'#22262b':'#29261f',mut:pekat?'#5a6067':'#625f57'}),
   D:v({brand:bd,'brand-d':teks(softD,W),'brand-soft':softD,'brand-ink':on(bd),head:hd,'head-ink':on(hd),bg:bgD,surface:sf,line:mixc(c,K,.72),ink:'#efede7',mut:'#b0aca2'}),head:toHex(c),headD:toHex(hd)}}
 const themeHex=()=>{const t=S.settings.theme_color;if(PRESET[t])return PRESET[t][1];if(OLDC[t])return OLDC[t];return hex2(t)?(t[0]==='#'?t:'#'+t).toLowerCase():PRESET.baja[1]};
-const getMode=()=>{try{return localStorage.getItem('pinagym.mode')||'light'}catch(e){return'light'}};
+const getMode=()=>{try{return localStorage.getItem('pinagym.mode')||(temaPina()?'dark':'light')}catch(e){return'light'}};
 function applyTheme(){
- const m=getMode(),root=document.documentElement,p=palette(themeHex());
+ const m=getMode(),root=document.documentElement,p=palette(themeHex());root.classList.toggle('t-pina',temaPina());
  if(m==='auto')root.removeAttribute('data-theme');else root.setAttribute('data-theme',m);
  let st=document.getElementById('thm');if(!st){st=document.createElement('style');st.id='thm';document.head.appendChild(st)}
  const css=`:root{${p.L}}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){${p.D}}}:root[data-theme="dark"]{${p.D}}`;if(st.textContent!==css)st.textContent=css;
@@ -196,7 +200,7 @@ P.system=()=>_sys()+`<div class="card"><h2>Tampilan</h2><p class="mut">Warna apl
  <button class="btn ${autoOn()?'':'ghost'}" data-a="autowa">${autoOn()?'Aktif (klik untuk matikan)':'Nonaktif (klik untuk aktifkan)'}</button></div>`;
 const _ec=extraClick;
 extraClick=function(a,v,el){
- if(a==='theme'){if(can('settings.manage')&&PRESET[v]){S.settings.theme_color=v;log('tema_warna',v);render();toast('Warna diganti: '+PRESET[v][0])}return true}
+ if(a==='theme'){if(can('settings.manage')&&PRESET[v]){S.settings.theme_color=v;if(v==='pina')try{localStorage.removeItem('pinagym.mode')}catch(e){}log('tema_warna',v);render();toast('Warna diganti: '+PRESET[v][0])}return true}
  if(a==='tmode'){try{localStorage.setItem('pinagym.mode',v)}catch(e){}render();return true}
  if(a==='autowa'){if(can('settings.manage')){S.settings.auto_wa=autoOn()?0:1;log('wa_otomatis_atur',autoOn()?'aktif':'nonaktif');render()}return true}
  if(a==='pay'){posPay();return true}
