@@ -4,7 +4,7 @@ name: Build EXE PinaGym
 on:
   push:
     branches: [main, aplikasi]
-    paths: ['desktop/**', '*.js', '*.css', 'index.html', 'icons/**', 'fonts/**', 'alat-salin.sh', '.github/workflows/windows-exe.yml']
+    paths: ['desktop/**', '*.js', '!sw.js', '*.css', 'index.html', 'icons/**', 'fonts/**', 'alat-salin.sh', '.github/workflows/windows-exe.yml']
   workflow_dispatch:
 
 permissions:

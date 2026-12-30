@@ -20,6 +20,9 @@ self.addEventListener('fetch', e => {
   if (url.origin !== location.origin && !isFont) return; // wa.me dan lainnya tidak disentuh
 
   if (req.mode === 'navigate') {
+    // halaman lain (mis. unduh/) bukan aplikasi: jangan disimpan sebagai index.html
+    const akar = new URL('./', self.registration.scope).pathname;
+    if (url.pathname !== akar && url.pathname !== akar + 'index.html') return;
     e.respondWith(fetch(req).then(r => { const copy = r.clone(); caches.open(VERSION).then(c => c.put('index.html', copy)); return r; })
       .catch(() => caches.match('index.html')));
     return;
