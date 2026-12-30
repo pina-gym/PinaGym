@@ -31,6 +31,7 @@ import android.print.PrintDocumentAdapter;
 import android.print.PrintManager;
 import android.provider.MediaStore;
 import android.provider.Settings;
+import android.speech.tts.TextToSpeech;
 import android.util.Base64;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
@@ -63,6 +64,7 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.security.MessageDigest;
+import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 
@@ -83,6 +85,8 @@ public class MainActivity extends Activity {
     private Runnable storeOk;
     private String[] updWait;                 // pembaruan yang menunggu izin pemasangan
     private volatile boolean updRun;
+    private TextToSpeech tts;                // suara check-in; baru dinyalakan saat dipakai
+    private volatile String ttsState = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -177,6 +181,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (tts != null) { tts.shutdown(); tts = null; }
         root.removeView(web);
         web.destroy();
         super.onDestroy();
@@ -191,6 +196,21 @@ public class MainActivity extends Activity {
             upd("lanjut", "");
             startUpdate(w[0], w[1]);
         }
+        js("window.pgTts && window.pgTts()");
+    }
+
+    /** Menyiapkan suara bahasa Indonesia bawaan perangkat. Hasilnya dikabarkan lewat window.pgTts. */
+    private synchronized void ttsStart() {
+        if (tts != null) { return; }
+        ttsState = "memuat";
+        tts = new TextToSpeech(getApplicationContext(), st -> web.post(() -> {
+            String r = "tidak";
+            try {
+                if (st == TextToSpeech.SUCCESS && tts != null && tts.setLanguage(new Locale("id", "ID")) >= TextToSpeech.LANG_AVAILABLE) { r = "siap"; }
+            } catch (Exception ignored) { }
+            ttsState = r;
+            js("window.pgTts && window.pgTts()");
+        }));
     }
 
     private boolean canInstall() { return Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls(); }
@@ -367,6 +387,39 @@ public class MainActivity extends Activity {
                     updWait = new String[]{url, sha256};
                     upd("izin", "");
                 } catch (Exception e) { upd("gagal", "Izinkan pemasangan aplikasi dari PinaGym di Setelan, lalu coba lagi."); }
+            });
+        }
+
+        /** "siap", "memuat", atau "tidak" (perangkat belum punya suara bahasa Indonesia). */
+        @JavascriptInterface
+        public String speakStatus() {
+            if (ttsState.isEmpty()) { ttsState = "memuat"; runOnUiThread(MainActivity.this::ttsStart); }
+            return ttsState;
+        }
+
+        @JavascriptInterface
+        public void speak(final String text, final float rate, final float volume) {
+            runOnUiThread(() -> {
+                if (tts == null || !"siap".equals(ttsState) || text == null) { return; }
+                Bundle b = new Bundle();
+                b.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, Math.max(0f, Math.min(1f, volume)));
+                tts.setSpeechRate(rate);
+                tts.speak(text, TextToSpeech.QUEUE_FLUSH, b, "pinagym");
+            });
+        }
+
+        @JavascriptInterface
+        public void speakStop() { runOnUiThread(() -> { if (tts != null) { tts.stop(); } }); }
+
+        /** Setelan suara Android; sekembalinya dari sana suara diperiksa lagi. */
+        @JavascriptInterface
+        public void speakSettings() {
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent("com.android.settings.TTS_SETTINGS"));
+                    if (tts != null) { tts.shutdown(); tts = null; }
+                    ttsState = "";
+                } catch (Exception e) { toast("Buka Setelan Android, lalu cari Text-to-speech."); }
             });
         }
 

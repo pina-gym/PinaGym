@@ -29,6 +29,7 @@ Aplikasi manajemen gym dengan dashboard dan menu yang berbeda untuk tiap role (A
 - **Kamera check-in** di tablet bisa digeser dan diperkecil. Daftar member punya tombol **WA Kartu**.
 - **Sinkron antar perangkat**: laptop, HP dan tablet berbagi data lewat Supabase dengan **kode sambung** (jalankan `supabase/pinagym_kode.sql` sekali per project). Otomatis saat dibuka, tiap 90 detik, beberapa detik setelah ada perubahan dan saat online lagi; juga ada tombol **Sinkron** di bilah atas dan di menu Backup Database. Per data, perubahan terakhir yang menang; hapus ikut tersinkron. Perangkat baru: tempel kode sambung yang sama lalu pilih "Gabung". Batas: stok yang diubah di dua perangkat sekaligus bisa tertimpa; jam perangkat sebaiknya akurat.
 - **Member harian = catatan kunjungan**: paket 1 hari tidak membuat member, kartu, atau ucapan WhatsApp ; nama wajib diisi, alamat dan nomor WA opsional; tercatat di Data Member → tab Harian. POS bisa mencari pengunjung yang sudah tercatat agar data terisi otomatis (bisa difilter hari ini / 7 hari / bulan ini). Pengunjung bisa di-**Upgrade jadi member** bulanan atau tahunan (isi nama, HP, alamat, trainer bila perlu). Data Member punya tab Bulanan / Harian / Semua.
+- **Suara check-in**: suara robot bawaan (tanpa internet), suara perangkat yang menyebut nama, rekaman sendiri, nada saja, atau mati; diatur di Lainnya, Suara
 - **Tema warna**: bawaan hijau terang dan hitam, 10 tema solid, 6 tema kalem, atau warna bebas, plus mode terang/gelap (menu Lainnya → Tema warna).
 
 ## Pakai

@@ -29,7 +29,7 @@ let ciTimer=0;
 const CIST={in:['ok','Selamat datang','ok'],dup:['info','Sudah check-in hari ini','ok'],freeze:['gray','Membership di-FREEZE. Belum boleh masuk','bad'],expired:['err','Membership TIDAK AKTIF. Belum boleh masuk','bad'],unknown:['err','Kode tidak dikenal','bad']};
 function showCI(r){
  let [cls,title,snd]=CIST[r.st];if((r.st==='in'||r.st==='dup')&&r.soon){cls='warn';snd='warn';title=r.st==='in'?'Silakan masuk. Masa aktif hampir habis':'Sudah check-in. Masa aktif hampir habis'}
- beep(snd);
+ if(typeof Suara!=='undefined')Suara.dariScan(r);else beep(snd);
  const m=r.m;let b='';
  if(m)b=`<div class="ci-n">${esc(m.name)}</div><div class="mut">${esc(m.code)} · ${esc(pkgName(m.pkg))}</div><div>Berlaku s/d <b>${m.end}</b>${r.st==='expired'?` <span class="mut">(sudah berakhir ${-r.left} hari)</span>`:r.left>=0&&r.st!=='freeze'?` <span class="mut">(${r.left===0?'berakhir hari ini':r.left+' hari lagi'})</span>`:''}</div>`;
  else b=`<div class="ci-n">${esc(r.code||'')}</div><div class="mut">Tidak ada member dengan kode ini.</div>`;
@@ -133,7 +133,7 @@ function showScanPanel(){
   ${cam.err?`<div class="note" style="background:var(--err-bg);color:var(--err);margin:6px 0">${esc(cam.err)}</div>`:''}
   <p class="pill" style="margin:6px 0">${cam.on?'<button class="btn sm red" data-a="camoff">Matikan kamera</button>':'<button class="btn sm" data-a="camon">Nyalakan kamera</button>'}<select data-ch="camface" aria-label="Kamera"><option value="environment"${sp.facing!=='user'?' selected':''}>Kamera belakang</option><option value="user"${sp.facing==='user'?' selected':''}>Kamera depan</option></select></p>
   <p class="mut" style="margin:0">Kamera tetap aktif di semua menu selama aplikasi terbuka. ${'BarcodeDetector'in window?'Pembaca QR bawaan browser dipakai.':'Pembaca QR bawaan aplikasi dipakai.'}</p></div>
- <label class="pm"><input type="checkbox" data-ch="scanmute"${sp.mute?' checked':''}><span>Matikan bunyi bip</span></label>
+ <p class="pill"><button class="btn sm ghost" data-a="gosuara">${ico('suara')} Atur suara check-in</button></p>
  <p class="mut">Scan terakhir: ${L?`<b>${esc(L.code)}</b> lewat ${L.src==='keyboard'?'scanner keyboard':L.src==='camera'?'kamera':L.src==='serial'?'scanner serial':'ketik manual'} pukul ${L.at}`:'belum ada'}</p>
  <p style="text-align:right;margin:0"><button class="btn ghost" data-a="mclose">Tutup</button></p></div>`)}
 
@@ -154,7 +154,7 @@ function showScanPanel(){
  return _ecS.apply(this,arguments)}}
 document.addEventListener('change',e=>{const t=e.target;
  if(t.dataset&&t.dataset.ch==='camface'){sset({facing:t.value});if(cam.on){camStop(true);camStart()}}
- else if(t.dataset&&t.dataset.ch==='scanmute'){sset({mute:t.checked})}});
+});
 {const _esS=extraSubmit;extraSubmit=function(k,d,f){
  if(k==='checkin'){if(!canScan())return true;doScan(d.code,'manual');const i=f.querySelector('input[name=code]');if(i){i.value='';i.focus()}return true}
  return _esS.apply(this,arguments)}}

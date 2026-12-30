@@ -4,7 +4,7 @@ name: Build APK PinaGym
 on:
   push:
     branches: [main, aplikasi]
-    paths: ['android/**', '*.js', '!sw.js', '*.css', 'index.html', 'icons/**', 'fonts/**', 'alat-salin.sh', '.github/workflows/android-apk.yml']
+    paths: ['android/**', '*.js', '!sw.js', '*.css', '*.mp3', 'index.html', 'icons/**', 'fonts/**', 'alat-salin.sh', '.github/workflows/android-apk.yml']
   workflow_dispatch:
 
 permissions:

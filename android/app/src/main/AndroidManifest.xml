@@ -47,6 +47,8 @@
     </application>
 
     <queries>
+        <!-- suara check-in memakai mesin suara (TTS) perangkat -->
+        <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
         <package android:name="ru.a402d.rawbtprinter" />
         <package android:name="com.whatsapp" />
         <package android:name="com.whatsapp.w4b" />

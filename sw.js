@@ -1,7 +1,7 @@
 /* PinaGym service worker: network-first (terbaru saat online) dengan cadangan cache agar bisa dibuka tanpa internet.
    Naikkan VERSION setiap kali berkas aplikasi berubah agar pengguna mendapat versi baru. */
-const VERSION = 'pinagym-v56';
-const SHELL = ['./', 'index.html', 'app.css', 'boot.js', 'sambung.js', 'tampil.js', 'tampil.css', 'storeui.js', 'search.js', 'ikon.js', 'qr.js', 'card.js', 'sync.js', 'app.js', 'ui.js', 'ext.js', 'scan.js', 'print.js', 'pay.js', 'xlsx.js', 'extra.js', 'pt.js', 'pos.js', 'logo.js', 'cards.js', 'daily.js', 'barcode.js', 'totals.js', 'remind.js', 'shift.js', 'syncdb.js', 'nativ.js', 'jsqr.js', 'fonts/geist.woff2', 'fonts/geist-ext.woff2', 'fonts/geist-mono.woff2', 'manifest.webmanifest',
+const VERSION = 'pinagym-v57';
+const SHELL = ['./', 'index.html', 'app.css', 'boot.js', 'sambung.js', 'tampil.js', 'tampil.css', 'storeui.js', 'search.js', 'ikon.js', 'suara.js', 'suara-1.mp3', 'suara-2.mp3', 'qr.js', 'card.js', 'sync.js', 'app.js', 'ui.js', 'ext.js', 'scan.js', 'print.js', 'pay.js', 'xlsx.js', 'extra.js', 'pt.js', 'pos.js', 'logo.js', 'cards.js', 'daily.js', 'barcode.js', 'totals.js', 'remind.js', 'shift.js', 'syncdb.js', 'nativ.js', 'jsqr.js', 'fonts/geist.woff2', 'fonts/geist-ext.woff2', 'fonts/geist-mono.woff2', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon.svg'];
 
 self.addEventListener('install', e => {

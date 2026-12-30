@@ -24,6 +24,23 @@ adb shell input tap $U; sleep 1; adb shell input text admin
 adb shell input tap $W; sleep 1; adb shell input text admin123; adb shell input keyevent 66
 tunggu "Perlu diingatkan"
 sleep 3; layar 2-hari-ini
+# suara check-in: buka halamannya, coba suara robot dan suara perangkat; aplikasi tidak boleh berhenti
+ketuk() { dump; XY=$(python3 - "$1" <<'PY'
+import re, sys
+s = open('uji-apk/u.xml', encoding='utf-8').read()
+for n in re.findall(r'<node[^>]*>', s):
+    if re.search(r'(text|content-desc)="' + sys.argv[1], n):
+        a, b, c, d = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n).groups())
+        if d > b and c > a: print((a + c) // 2, (b + d) // 2); break
+PY
+); test -n "$XY" || { echo "TIDAK ADA TOMBOL: $1"; layar gagal; exit 1; }; echo "ketuk $1 di $XY"; adb shell input tap $XY; sleep 2; }
+ketuk "Lainnya"; adb shell input swipe 500 1500 500 300 300; sleep 2
+ketuk "Suara"
+tunggu "Suara menyebut nama"
+ketuk "Suara menyebut nama"; sleep 6; dump
+grep -q "belum punya suara" uji-apk/u.xml && echo "TTS: emulator tanpa suara Indonesia, memakai robot" || echo "TTS: suara Indonesia siap"
+layar 4-suara
+ketuk "Suara robot"
 adb shell am force-stop $P; sleep 1
 adb shell am start -W -n $P/.MainActivity
 tunggu "Masuk\|Perlu diingatkan"

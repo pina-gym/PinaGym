@@ -40,6 +40,9 @@ exports.run = function (win, backup, dir, phase, printer, installer, runInstalle
       }
       check('hurufLokal', await js("document.fonts.load('600 16px \"Geist\"').then(f => f.length > 0)"));
       check('pembacaQR', await js('loadJsQR()'));
+      check('suaraRobot', await js("Promise.all([Suara.berkas(1), Suara.berkas(2)]).then(b => b.every((x, i) => x.duration >= Math.max(...Object.values(Suara.TAB[i + 1]).map(t => t[0] + t[1]))))"));
+      result.suaraIndonesia = await js("Suara.status()");
+      await js("Suara.bunyi('hampir', S.members[0], 3).then(() => 1)");
       check('kunciKode', await js("SAM.verify('PNP2.x.y').then(v => v === null)"));
       const halaman = await js("MENU.filter(m => allowed(m[0])).map(m => m[0])");
       for (const h of halaman) { await js('go(' + JSON.stringify(h) + ')'); check('halaman ' + h, await js("!/gagal dimuat/.test(document.querySelector('.content').innerText)")); }
