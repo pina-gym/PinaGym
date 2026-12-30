@@ -43,7 +43,7 @@ layar 4-suara
 ketuk "Suara robot"
 adb shell am force-stop $P; sleep 1
 adb shell am start -W -n $P/.MainActivity
-tunggu "Masuk\|Perlu diingatkan"
+tunggu "Masuk\|Perlu diingatkan\|Jenis suara"
 sleep 2; layar 3-buka-lagi
 if adb logcat -d | grep -E "FATAL EXCEPTION" -A8 | grep -q "$P"; then echo "Aplikasi berhenti sendiri"; adb logcat -d | grep -A20 "FATAL EXCEPTION"; exit 1; fi
 rm -f uji-apk/u.xml uji-apk/pos.txt
