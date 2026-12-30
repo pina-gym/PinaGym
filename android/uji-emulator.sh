@@ -36,11 +36,13 @@ PY
 ); test -n "$XY" || { echo "TIDAK ADA TOMBOL: $1"; layar gagal; exit 1; }; echo "ketuk $1 di $XY"; adb shell input tap $XY; sleep 2; }
 ketuk "Lainnya"; adb shell input swipe 500 1500 500 300 300; sleep 2
 ketuk "Suara"
-tunggu "Suara menyebut nama"
-ketuk "Suara menyebut nama"; sleep 6; dump
-grep -q "belum punya suara" uji-apk/u.xml && echo "TTS: emulator tanpa suara Indonesia, memakai robot" || echo "TTS: suara Indonesia siap"
+tunggu "Suara Google"
+adb logcat -c
+ketuk "Suara robot"; ketuk "Suara Google"; sleep 6; dump
+adb shell pm list packages | grep com.google.android.tts || echo "TTS: Google tidak terpasang di emulator"
+adb logcat -d | grep -iE "TextToSpeech|google.android.tts" | tail -8 || true
+grep -q "belum punya suara\|belum terpasang di perangkat" uji-apk/u.xml && echo "TTS: emulator tanpa suara Indonesia, memakai robot" || echo "TTS: suara Indonesia siap"
 layar 4-suara
-ketuk "Suara robot"
 adb shell am force-stop $P; sleep 1
 adb shell am start -W -n $P/.MainActivity
 tunggu "Masuk\|Perlu diingatkan\|Jenis suara"

@@ -32,6 +32,7 @@ import android.print.PrintManager;
 import android.provider.MediaStore;
 import android.provider.Settings;
 import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
 import android.util.Base64;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
@@ -76,6 +77,7 @@ public class MainActivity extends Activity {
     private static final int BT_REQUEST = 8;
     private static final int CAM_REQUEST = 9;
     private static final int STORE_REQUEST = 10;
+    private static final String GTTS = "com.google.android.tts";   // Speech Services by Google
     private static final UUID SPP = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB");
 
     private WebView web;
@@ -199,7 +201,11 @@ public class MainActivity extends Activity {
         js("window.pgTts && window.pgTts()");
     }
 
-    /** Menyiapkan suara bahasa Indonesia bawaan perangkat. Hasilnya dikabarkan lewat window.pgTts. */
+    private boolean googleTts() {
+        try { getPackageManager().getPackageInfo(GTTS, 0); return true; } catch (PackageManager.NameNotFoundException e) { return false; }
+    }
+
+    /** Menyiapkan suara bahasa Indonesia, mengutamakan mesin suara Google. Hasilnya dikabarkan lewat window.pgTts. */
     private synchronized void ttsStart() {
         if (tts != null) { return; }
         ttsState = "memuat";
@@ -210,7 +216,12 @@ public class MainActivity extends Activity {
             } catch (Exception ignored) { }
             ttsState = r;
             js("window.pgTts && window.pgTts()");
-        }));
+        }), googleTts() ? GTTS : null);
+        tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+            @Override public void onStart(String id) { }
+            @Override public void onDone(String id) { }
+            @Override public void onError(String id) { js("window.pgTtsErr && window.pgTtsErr()"); }
+        });
     }
 
     private boolean canInstall() { return Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls(); }
@@ -411,15 +422,18 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void speakStop() { runOnUiThread(() -> { if (tts != null) { tts.stop(); } }); }
 
-        /** Setelan suara Android; sekembalinya dari sana suara diperiksa lagi. */
+        @JavascriptInterface
+        public boolean speakGoogle() { return googleTts(); }
+
+        /** Google belum terpasang: buka Play Store. Sudah: setelan suara Android; sekembalinya dari sana suara diperiksa lagi. */
         @JavascriptInterface
         public void speakSettings() {
             runOnUiThread(() -> {
                 try {
-                    startActivity(new Intent("com.android.settings.TTS_SETTINGS"));
+                    startActivity(googleTts() ? new Intent("com.android.settings.TTS_SETTINGS") : new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=" + GTTS)));
                     if (tts != null) { tts.shutdown(); tts = null; }
                     ttsState = "";
-                } catch (Exception e) { toast("Buka Setelan Android, lalu cari Text-to-speech."); }
+                } catch (Exception e) { toast(googleTts() ? "Buka Setelan Android, lalu cari Text-to-speech." : "Pasang Speech Services by Google dari Play Store."); }
             });
         }
 
