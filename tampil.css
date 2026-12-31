@@ -269,7 +269,6 @@ body::before{background:var(--nav)}
 #etl .st{display:flex;align-items:center;gap:4px;margin-left:auto}#etl .st span{min-width:30px;text-align:center;font-weight:600}#etl .st button{width:42px;height:42px;border:0;border-radius:10px;background:none;box-shadow:inset 0 0 0 1px var(--kur);color:inherit;font:500 20px/1 var(--f-body);cursor:pointer}#etl .br>b{flex:1;min-width:0}
 .tgl{max-height:46vh;overflow:auto}.tgl .br{justify-content:space-between}.tgl .br>span{text-align:right}.tgl small{display:block;font-weight:400}
 /* impor member */
-.imtab{margin:0 0 14px}.imtab .sg{background:var(--surface)}.droid .imtab .sg{box-shadow:0 0 0 1px var(--nav2)}
 .imh{margin-top:16px;padding:12px 14px;border-radius:10px;background:var(--brand-soft);line-height:1.45}.br>b>small.mut,.imk small{display:block;font-weight:400}.imk{text-align:right;max-width:55%}.imk.s,.imk.s b{color:var(--err)}
 /* ---- halaman masuk ---- */
 .lkop{position:relative;overflow:hidden;background:var(--nav);color:var(--nav-ink)}.lbox .brand,.lbox .brand:has(.blg){color:var(--nav-ink)!important;position:relative}

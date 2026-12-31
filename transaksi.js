@@ -42,7 +42,7 @@ function hapus(d){const t=cari(d.id);if(!t||!can('transaction.delete'))return;co
  if(t.vid)S.visits=S.visits.filter(v=>v.id!==t.vid);
  S.tx=S.tx.filter(x=>x!==t);shiftUlang(t);catat('dihapus',t,dari,'',als(d));persist();modal('');renderView();toast('Transaksi dihapus.')}
 const riwayat=()=>{const L=(S.txlog||[]).slice().sort((a,b)=>(a.date+a.time)<(b.date+b.time)?1:-1).slice(0,30);
- return can('transaction.all')&&L.length?`<div class="card"><h2>Riwayat perubahan dan impor</h2>${tbl(['Waktu','Oleh','Invoice','Perubahan','Alasan'],L.map(x=>`<tr><td>${x.date} ${x.time}</td><td>${esc(byName(x.by))}</td><td>${esc(x.inv)}</td><td>${/^impor/.test(x.aksi)?(x.aksi==='impor'?'Impor member: ':'Impor dibatalkan: ')+esc(x.dari):x.aksi==='dihapus'?'Dihapus: '+esc(x.dari):esc(x.dari)+'<br>menjadi '+esc(x.ke)}</td><td>${esc(x.alasan)}</td></tr>`))}</div>`:''};
+ return can('transaction.all')&&L.length?`<div class="card"><h2>Riwayat perubahan transaksi</h2>${tbl(['Waktu','Oleh','Invoice','Perubahan','Alasan'],L.map(x=>`<tr><td>${x.date} ${x.time}</td><td>${esc(byName(x.by))}</td><td>${esc(x.inv)}</td><td>${x.aksi==='dihapus'?'Dihapus: '+esc(x.dari):esc(x.dari)+'<br>menjadi '+esc(x.ke)}</td><td>${esc(x.alasan)}</td></tr>`))}</div>`:''};
 {const _p=P.transactions;P.transactions=()=>_p()+riwayat()}
 {const _x=extraClick;extraClick=function(a,v){
  if(a==='edtx'){const t=cari(v);if(t&&!t.voided&&can('transaction.edit'))bukaUbah(t);return true}

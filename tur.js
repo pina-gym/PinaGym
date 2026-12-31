@@ -53,26 +53,23 @@ let R=null;
 function jalan(o){hentikan();R={...o,i:-1,sel:null,t0:0,tunggu:false};document.body.insertAdjacentHTML('beforeend','<div id="tur"><i></i><i></i><i></i><i></i><u></u><div class="tk" role="dialog" aria-live="polite"></div></div>');R.el=document.getElementById('tur');R.el.classList.toggle('bebas',!!o.nyata);R.jam=setInterval(tik,120);maju(1)}
 function hentikan(){if(!R)return;clearInterval(R.jam);R.el.remove();R=null}
 function maju(a){if(!R)return;let i=R.i+a;while(R.L[i]&&R.L[i].jika&&!R.L[i].jika())i+=a;if(i<0)return;if(!R.L[i]){const f=R.habis;hentikan();if(f)f();return}
- R.i=i;R.sel=null;R.t0=Date.now();R.tunggu=false;R.coba=false;R.gulir=0;R.kk='';const L=R.L[i];if(L.h&&S.page!==L.h){modal('');go(L.h)}if(L.siap)L.siap();kartu();tik()}
+ R.i=i;R.sel=null;R.t0=Date.now();R.tunggu=false;R.gulir=0;R.kk='';const L=R.L[i];if(L.h&&S.page!==L.h){modal('');go(L.h)}if(L.siap)L.siap();kartu();tik()}
 const isiAda=e=>e.type==='checkbox'?e.checked:String(e.value).trim()!=='';
 function kartu(){const L=R.L[R.i],n=R.L.filter(x=>!x.jika||x.jika()),no=n.indexOf(L)+1,mo=L.m||'lihat',ak=no===n.length;
- const b=[];if((R.tur||R.balik)&&no>1)b.push('<button type="button" class="btn ghost" data-tur="mundur">Kembali</button>');
+ const b=[];if(R.tur&&no>1)b.push('<button type="button" class="btn ghost" data-tur="mundur">Kembali</button>');
  if(mo==='lihat')b.push(`<button type="button" class="btn" data-tur="maju">${ak?'Selesai':'Lanjut'}</button>`);
  if(mo==='aksi')b.push(`<button type="button" class="btn" data-tur="aksi">${L.b}</button>`);
  if(mo==='isi'){if(LAT.on&&L.c!=null)b.push('<button type="button" class="btn ghost" data-tur="contoh">Isikan contoh</button>');b.push('<button type="button" class="btn" data-tur="maju" disabled>Lanjut</button>')}
  const ht=`<div class="tka"><span>${esc(R.judul)}</span><span>${no} dari ${n.length}</span><button type="button" class="hb" data-tur="keluar" aria-label="${R.tur?'Tutup tur':'Keluar'}">×</button></div><div class="tkg"><i style="width:${no/n.length*100}%"></i></div><p>${L.t}</p>${mo==='klik'||mo==='pura'?'<p class="tkh">Tekan bagian yang menyala.</p>':''}<div class="tkb">${b.join('')}</div>`;
  R.el.querySelector('.tk').innerHTML=ht}
 function tik(){if(!R)return;const L=R.L[R.i],T=R.el.querySelector('.tk');let e=L.s?cari(L.s):null;
- if(R.tunggu){if(!L.ok||L.ok()){maju(1)}else if(Date.now()-R.tunggu>1500){R.tunggu=false;R.coba=true;macet(T)}return}
- if(R.coba&&L.ok&&L.ok())return maju(1);   /* perangkat lambat: hasilnya baru muncul belakangan */
+ if(R.tunggu){if(!L.ok||L.ok()){maju(1)}else if(Date.now()-R.tunggu>1500){R.tunggu=false}return}
  if(L.s&&!e){R.el.classList.add('cari');if(Date.now()-R.t0>3500&&!T.querySelector('[data-tur=lewat]'))T.querySelector('.tkb').insertAdjacentHTML('afterbegin','<button type="button" class="btn ghost" data-tur="lewat">Lewati langkah ini</button>')}
  else R.el.classList.remove('cari');
  if(e&&e!==R.sel){R.sel=e;if(Date.now()-R.t0<4000||R.gulir<2){R.gulir++;const r=e.getBoundingClientRect();if(r.top<90||r.bottom>innerHeight-270)e.scrollIntoView({block:r.height>innerHeight*.5?'start':'center'})}
   if((L.m==='isi')&&e.type!=='checkbox'&&e.tagName!=='SELECT'&&!/Android|iPhone/i.test(navigator.userAgent))try{e.focus({preventScroll:true})}catch(x){}}
  if(L.m==='isi'&&e){const b=T.querySelector('[data-tur=maju]');if(b)b.disabled=!(L.ok?L.ok(e):isiAda(e))}
  letak(e,T)}
-/* sudah ditekan tetapi syaratnya belum terpenuhi: selalu sediakan jalan keluar */
-function macet(T){const k=T.querySelector('.tkb');if(!k)return;k.querySelectorAll('[data-tur=mundur]').forEach(x=>x.remove());const h=T.querySelector('.tkh'),o=document.getElementById('toast'),ps=o&&!o.hidden&&o.innerText.trim();if(h)h.textContent=(ps?'Belum berhasil: '+ps:'Belum berhasil. Mungkin ada isian yang belum benar.')+' Tekan Kembali untuk membetulkannya.';k.querySelectorAll('[data-tur=lewat]').forEach(x=>x.remove());k.insertAdjacentHTML('afterbegin','<button type="button" class="btn ghost" data-tur="lewat">Lewati langkah ini</button><button type="button" class="btn" data-tur="mundur">Kembali</button>');R.kk=''}
 function letak(e,T){const W=innerWidth,H=(window.visualViewport?visualViewport.height:innerHeight),p=R.el.children;let r=null;
  if(e){const q=e.getBoundingClientRect(),g=6;r={l:Math.max(0,q.left-g),t:Math.max(0,q.top-g),r:Math.min(W,q.right+g),b:Math.min(H,q.bottom+g)}}
  const key=r?[r.l,r.t,r.r,r.b,W,H,T.offsetHeight].map(Math.round).join():'x'+W+H+T.offsetHeight;if(key===R.kk)return;R.kk=key;
@@ -85,7 +82,7 @@ function letak(e,T){const W=innerWidth,H=(window.visualViewport?visualViewport.h
 addEventListener('scroll',()=>{if(R)tik()},{passive:true,capture:true});
 document.addEventListener('click',ev=>{if(!R)return;const b=ev.target.closest('[data-tur]');
  if(b){ev.preventDefault();ev.stopPropagation();const k=b.dataset.tur,L=R.L[R.i];
-  if(k==='maju')return maju(1);if(k==='mundur'){if(!R.tur&&!R.balik){R.balik=true;let j=R.i-1;while(j>0&&R.L[j].m!=='isi')j--;if(R.L[j].m==='isi')R.i=j+1}return maju(-1)}if(k==='lewat')return maju(1);
+  if(k==='maju')return maju(1);if(k==='mundur')return maju(-1);if(k==='lewat')return maju(1);
   if(k==='aksi'){L.lakukan();R.tunggu=Date.now();return}
   if(k==='contoh'){const e=cari(L.s);if(e)isiKe(e,typeof L.c==='function'?L.c(e):L.c);R.kk='';tik();return}
   if(k==='keluar'){const f=R.batal;hentikan();if(f)f();return}return}
@@ -141,25 +138,6 @@ const GRUP=[
   klik('#modal [data-a=freeze],.dok [data-a=freeze]','Tekan <b>Bekukan</b>.',{jeda:200}),
   lihat('#modal .sisa,.dok .sisa','Selama dibekukan, member tidak bisa check-in. Tanggal berakhirnya tetap sama.'),
   klik('#modal [data-a=freeze],.dok [data-a=freeze]','Member sudah kembali? Tekan <b>Aktifkan lagi</b>.',{jeda:200})]],
- ['pindah1','impor','Memindahkan satu member','Dari aplikasi lama, lewat formulir',()=>[
-  isi('[data-f=impform] [name=nama]','Asep Hidayat','Ketik nama membernya.',{h:'impor'}),
-  isi('[data-f=impform] [name=hp]','081200000091','Ketik nomor WhatsApp-nya, paling sedikit 9 angka.',{ok:e=>{const n=e.value.replace(/\D/g,'').replace(/^0/,'').length;return n>=9&&n<=13}}),
-  isi('#impk',pilihOp('Bulanan'),'Pilih paket yang sedang berjalan.'),
-  isi('#impm',()=>iso(addD(TODAY,-12)),'Pilih tanggal ia daftar. Kalau pernah perpanjang, pakai tanggal perpanjang terakhir.',{ok:e=>!!e.value&&e.value<=T0}),
-  lihat('#imsisa','Sisa harinya dihitung sendiri. Cocokkan dengan aplikasi lama.'),
-  klik(B('Simpan member'),'Tekan <b>Simpan member</b>.',{siap:()=>{LAT.nm=S.members.length},ok:()=>S.members.length>LAT.nm}),
-  lihat('.content form','Member sudah masuk. Lanjutkan dengan member berikutnya.')],()=>Impor.tab('form')],
- ['pindah','impor','Memindahkan banyak member','Sekaligus, lewat template CSV',()=>[
-  klik('[data-a=imptab][data-v=csv]','Tekan <b>Dari berkas</b>.',{h:'impor',ok:()=>!!document.getElementById('imteks')}),
-  pura('[data-a=imptpl]','Tekan <b>Unduh template CSV</b>, lalu isi di Excel atau Google Sheets.','Latihan: di aplikasi asli, templatenya tersimpan.'),
-  lihat('.imh','<b>Hari berjalan</b> adalah hari yang sudah terpakai. Sisanya dihitung aplikasi.'),
-  lihat('#imtgl','Isi tanggal saat hari berjalannya dihitung. Biasanya hari ini.'),
-  lihat('#imfile','Pilih berkas yang sudah diisi di sini.'),
-  isi('#imteks','Nama;No HP;Paket;Hari Berjalan\nNeneng Sari;081200000092;Bulanan;12\nUjang Saepudin;081200000093;3 Bulan;45\nIis Aisyah;081200000094;Bulanan;','Untuk latihan, isi contohnya di kotak ini.'),
-  klik('[data-a=impcek]','Tekan <b>Periksa data</b>. Belum ada yang tersimpan.',{ok:()=>!!document.querySelector('[data-a=impok]')}),
-  lihat(jdl('1 baris'),'Baris yang salah tidak ikut, dan alasannya tertulis di sini.'),
-  klik('[data-a=impok]','Sudah cocok? Tekan <b>Impor</b>.',{siap:()=>{LAT.nm=S.members.length},ok:()=>S.members.length>LAT.nm}),
-  lihat('[data-a=impbatal]','Salah berkas? Semuanya bisa ditarik lagi dari sini.')],()=>Impor.tab('form')],
  ['kartu','cards','Mencetak kartu member','Satu lembar A4 memuat 10 kartu',()=>[
   klik('.content input[type=checkbox]','Beri centang member yang kartunya ingin dicetak.',{h:'cards'}),
   lihat(B('Cetak A4'),'<b>Cetak A4</b> mengirimnya ke printer. Pilih skala 100% supaya ukurannya pas.'),
@@ -308,7 +286,7 @@ const SEMUA=GRUP.flatMap(g=>g[1]),boleh=l=>allowed(l[1])&&(l[0]!=='batal'||can('
 async function latih(id){const l=SEMUA.find(x=>x[0]===id);if(!l||!boleh(l))return;if(!await mulaiData(l[5]))return;renderView();
  jalan({judul:l[2],L:l[4](),batal:()=>{akhirData();go('panduan');toast('Latihan ditutup. Data gym tidak berubah.')},habis:()=>{setTimeout(()=>{akhirData();tulis(d=>{if(!d.sel.includes(id))d.sel.push(id)});go('panduan');selesai(l)},350)}})}
 function selesai(l){const ada=SEMUA.filter(boleh),s=baca().d.sel,b=ada.slice(ada.indexOf(l)+1).concat(ada).find(x=>!s.includes(x[0]));
- modal(`<div class="tsl"><span class="tsc">${ico('check')}</span><h2>${b?'Latihan selesai':'Semua latihan selesai'}</h2><p class="mut">${esc(l[2])} sudah bisa. Data gym Anda tidak berubah.</p><p class="mut">${s.filter(x=>ada.some(a=>a[0]===x)).length} dari ${ada.length} latihan selesai</p>${l[1]==='impor'?`<button class="btn besar" data-a="impmulai">Masukkan member sekarang</button>`:''}${b?`<button class="btn${l[1]==='impor'?' ghost':''} besar" data-a="latih" data-v="${b[0]}">Lanjut: ${esc(b[2])}</button>`:''}<button class="btn ghost besar" data-a="mclose">${b?'Nanti saja':'Tutup'}</button></div>`)}
+ modal(`<div class="tsl"><span class="tsc">${ico('check')}</span><h2>${b?'Latihan selesai':'Semua latihan selesai'}</h2><p class="mut">${esc(l[2])} sudah bisa. Data gym Anda tidak berubah.</p><p class="mut">${s.filter(x=>ada.some(a=>a[0]===x)).length} dari ${ada.length} latihan selesai</p>${b?`<button class="btn besar" data-a="latih" data-v="${b[0]}">Lanjut: ${esc(b[2])}</button>`:''}<button class="btn ghost besar" data-a="mclose">${b?'Nanti saja':'Tutup'}</button></div>`)}
 
 /* ---------- tur singkat ---------- */
 const TUR=()=>[
@@ -331,7 +309,6 @@ const MULAI=[
  ['profil','Isi nama dan logo gym','Tampil di struk dan kartu member','gym',()=>!!S.settings.gym_name&&S.settings.gym_name!=='PinaGym',()=>[isi('[name=gym_name]',null,'Ketik nama gym Anda.',{h:'gym'}),isi('[name=gym_address]',null,'Ketik alamatnya.'),isi('[name=gym_phone]',null,'Ketik nomor teleponnya.'),klik(B('Simpan'),'Tekan <b>Simpan</b>.'),lihat(()=>{const e=document.getElementById('logofile');return e?e.closest('label'):null},'Punya logo? Pasang dari sini. Boleh juga nanti.')]],
  ['kosong','Hapus data contoh','Member dan transaksi contoh dibersihkan','system',()=>!contohAda(),()=>[klik('.content [data-a=wipe]','Tekan tombol ini, lalu setujui. Member, transaksi, dan produk contoh akan dihapus. Akun dan paket tetap ada.',{h:'system',jeda:200})]],
  ['paket','Atur paket dan harganya','Sesuaikan dengan harga gym Anda','packages',()=>JSON.stringify(PKG.map(p=>[p.name,p.price]))!=='[["Harian",25000],["Bulanan",250000],["3 Bulan",650000],["Tahunan",2200000]]',()=>[klik('.content [data-a=editpkg]','Tekan <b>Ubah harga</b> pada paket yang harganya berbeda. Paket baru ditambah lewat formulir di atas.',{h:'packages',ok:()=>!!document.querySelector('#modal form')}),lihat('#modal .modal','Ganti harganya, lalu tekan Simpan. Setelah panduan ini ditutup, Anda bisa langsung mengisinya.')]],
- ['pindah','Pindahkan member lama','Boleh dilewati kalau gym baru mulai','impor',()=>S.members.some(x=>x.imp),()=>[lihat('.imtab','Member sedikit? Pakai <b>Isi form</b>. Kalau banyak, pilih <b>Dari berkas</b> dan isi templatenya.',{h:'impor',siap:()=>{Impor.tab('form');renderView()}}),lihat(()=>cari('#impm')&&cari('#impm').closest('label'),'Yang penting tanggal daftarnya benar, karena sisa hari dihitung dari sini.')]],
  ['produk','Masukkan produk','Kopi, minuman, dan perlengkapan','products',()=>S.products.some(p=>!DEFPROD.some(d=>d[0]===p.name)),()=>[isi(C+'[name=name]',null,'Ketik nama produk pertama.',{h:'products'}),isi(C+'[name=price]',null,'Harga jual, angka saja.'),isi(C+'[name=cost]',null,'Harga modal.'),isi(C+'[name=stock]',null,'Jumlah stok sekarang.'),klik(B('Tambah Produk'),'Tekan <b>Tambah Produk</b>. Ulangi untuk produk lainnya.')]],
  ['akun','Buat akun kasir','Setiap orang punya akun sendiri','users',()=>S.users.some(u=>u.role==='kasir'&&u.on&&!u.def),()=>[isi(C+'[name=name]',null,'Ketik nama kasirnya.',{h:'users'}),isi(C+'[name=username]',null,'Buat username pendek tanpa spasi.'),isi(C+'[name=password]',null,'Buat password, paling sedikit 6 karakter.',{ok:e=>e.value.length>=6}),isi(C+'[name=role]',null,'Pilih <b>Kasir</b>.'),klik(B('Tambah User'),'Tekan <b>Tambah User</b>.')]],
  ['printer','Sambungkan printer struk','Boleh dilewati kalau tidak memakai printer','system',()=>{try{return!!(JSON.parse(localStorage.getItem('pinagym.prn')||'{}')||{}).name}catch(e){return false}},()=>[klik('.content [data-a=prnpanel]','Tekan <b>Atur printer &amp; kertas</b>.',{h:'system',ok:()=>!!document.getElementById('prpanel')}),lihat('#modal .modal','Pilih printernya, lalu tekan <b>Cetak uji</b>.')]],
@@ -355,18 +332,10 @@ P.panduan=()=>{const{d}=baca(),ad=bolehMulai(),n=MULAI.filter(beres).length,bk=M
  if(a==='mlkerja'){kerjakan(v);return true}
  if(a==='mltandai'){tulis(d=>{d.tandai.push(v)});renderView();return true}
  if(a==='mltutup'){tulis(d=>{d.tutup=1});renderView();toast('Bisa dibuka lagi di Lainnya, Panduan.');return true}
- if(a==='impmulai'){modal('');Impor.tab('form');go('impor');return true}
- if(a==='kabarnanti'){modal('');toast('Latihannya ada di Lainnya, Panduan.');return true}
  if(a==='turnanti'){tulis(d=>{d.tur=1});modal('');return true}
  if(a==='turpanduan'){tulis(d=>{d.tur=1});modal('');go('panduan');return true}
  return _x.apply(this,arguments)}}
-/* kabar fitur baru sesudah update: sekali per akun, langsung ditawari latihannya. Akun yang belum berizin tidak melihatnya. */
-const KABAR={id:'impor63',latihan:'pindah1',judul:'Pindahkan member lama',isi:'Member dari aplikasi sebelumnya bisa dimasukkan ke sini, lengkap dengan sisa harinya. Coba dulu dengan data contoh, kira-kira satu menit.'};
-const perluKabar=()=>{const{d}=baca(),l=SEMUA.find(x=>x[0]===KABAR.latihan);return d.baru!==KABAR.id&&!!l&&boleh(l)&&!d.sel.includes(l[0])};
-function kabar(){tulis(d=>{d.baru=KABAR.id});modal(`<div class="tsl"><span class="tsc">${ico('impor')}</span><h2>${KABAR.judul}</h2><p class="mut">${KABAR.isi}</p><button class="btn besar" data-a="latih" data-v="${KABAR.latihan}">Coba sekarang</button><button class="btn ghost besar" data-a="kabarnanti">Nanti saja</button></div>`)}
-function sambut(){if(!S.user||LAT.on||R)return;const lama=baca().d.tur;if(lama&&!perluKabar())return;const sbk=document.activeElement;if(document.querySelector('#modal .modal,#ci')||cartCount()||sbk&&sbk.closest&&sbk.closest('.content')&&/^(INPUT|SELECT|TEXTAREA)$/.test(sbk.tagName)){setTimeout(sambut,3000);return}if(lama){kabar();return}const ad=bolehMulai();tulis(d=>{d.tur=1;d.baru=KABAR.id});
+function sambut(){if(!S.user||LAT.on||R||baca().d.tur)return;if(document.querySelector('#modal .modal,#ci')||cartCount()){setTimeout(sambut,3000);return}const ad=bolehMulai();tulis(d=>{d.tur=1});
  modal(`<div class="tsl"><span class="tlg">${PGM()}</span><h2>Selamat datang, ${esc(String(S.user.name).split(' ')[0])}</h2><p class="mut">Baru pertama memakai PinaGym? Mari kenalan dulu, kira-kira satu menit.</p><button class="btn besar" data-a="turmulai">Mulai tur</button><button class="btn ghost besar" data-a="turpanduan">${ad?'Langsung ke langkah memulai':SEMUA.some(boleh)?'Lihat latihan':'Buka Panduan'}</button><button class="hps lewat" data-a="turnanti">Lewati</button></div>`)}
 {const _al=afterLogin;afterLogin=function(){_al.apply(this,arguments);setTimeout(sambut,500)}}
-/* setelah update halaman dimuat ulang dan sesi lama dilanjutkan tanpa login, jadi diperiksa juga di sini */
-addEventListener('DOMContentLoaded',()=>setTimeout(sambut,2000));
 return{latih,tur,sambut,kerjakan,SEMUA,MULAI,GRUP,berjalan:()=>R,boleh,baca}})();
