@@ -28,13 +28,13 @@ async function mulaiData(siap){
  asli={teks:JSON.stringify(snap()),ls,hal:S.page,uid:S.user.id,log:S.log};
  const u=salin(S.users),st=salin(S.settings),tp=salin(S.tpl),rp=Object.fromEntries(Object.entries(S.rolePerms).map(([k,v])=>[k,new Set(v)]));
  S.users=u;S.settings=st;S.tpl=tp;S.rolePerms=rp;S.settings.remind_days='7,3,1,0';S.settings.expiring_days=7;S.settings.auto_wa=0;
- S.trainers=[];S.tsess=[];S.visits=[];S.promos=[];S.opname=[];S.padj=[];S.log=[];seedData();
+ S.trainers=[];S.tsess=[];S.visits=[];S.promos=[];S.opname=[];S.padj=[];S.txlog=[];S.log=[];seedData();
  S.members.forEach((x,i)=>x.phone='0812000000'+String(i+1).padStart(2,'0'));
  S.shifts=[{id:uid(),by:S.user.id,date:T0,time:'08:00',cash0:200000,end:null}];S.checkins=S.checkins.filter(c=>c.date!==T0||c.time<hhmm());
  S.user=S.users.find(x=>x.id===asli.uid);bersih();document.documentElement.classList.add('lat');if(siap)siap();return true}
 function bersih(){S.myPerms=null;S.cart={};S.ppk='';S.ptid='';S.pmem=null;S.pnew=null;S.pdname='';S.popen=false;S.pv='';S.pdm=null;S.pmeth='cash';S.q='';S.pq='';S.pfq='';S.ciq='';S.filter='';S.mtype='monthly';S.mpilih=false;S.mpil='';S.lihat='';S.ptab='';S.lim={};S.lq={};S.cartOpen=false;if(S.cs&&S.cs.clear)S.cs.clear();Object.values(S.sel||{}).forEach(x=>x.clear&&x.clear())}
 function akhirData(){if(!asli)return;const a=asli;asli=null;closeAll();
- S.settings={};S.trainers=[];S.tsess=[];S.visits=[];S.shifts=[];S.promos=[];S.opname=[];S.padj=[];
+ S.settings={};S.txlog=[];S.trainers=[];S.tsess=[];S.visits=[];S.shifts=[];S.promos=[];S.opname=[];S.padj=[];
  hydrate(JSON.parse(a.teks));S.log=a.log;S.user=S.users.find(x=>x.id===a.uid&&x.on)||null;bersih();
  for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(/^pinagym\./.test(k)&&!/^pinagym\.(gen|pend\.|tur$)/.test(k)&&!(k in a.ls))localStorage.removeItem(k)}
  Object.entries(a.ls).forEach(([k,v])=>localStorage.setItem(k,v));

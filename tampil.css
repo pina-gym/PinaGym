@@ -265,6 +265,9 @@ body::before{background:var(--nav)}
 .tawal{background:var(--nav)!important;color:var(--nav-ink)!important}
 
 .fmk{margin:0 0 14px}.modal .sg{background:var(--bg)}
+/* ubah transaksi dan betulkan tanggal */
+#etl .st{display:flex;align-items:center;gap:4px;margin-left:auto}#etl .st span{min-width:30px;text-align:center;font-weight:600}#etl .st button{width:42px;height:42px;border:0;border-radius:10px;background:none;box-shadow:inset 0 0 0 1px var(--kur);color:inherit;font:500 20px/1 var(--f-body);cursor:pointer}#etl .br>b{flex:1;min-width:0}
+.tgl{max-height:46vh;overflow:auto}.tgl .br{justify-content:space-between}.tgl .br>span{text-align:right}.tgl small{display:block;font-weight:400}
 /* ---- halaman masuk ---- */
 .lkop{position:relative;overflow:hidden;background:var(--nav);color:var(--nav-ink)}.lbox .brand,.lbox .brand:has(.blg){color:var(--nav-ink)!important;position:relative}
 .lkop::before,.lkop::after{content:"";position:absolute;border-radius:50%;background:radial-gradient(circle,var(--nav) 0 7%,var(--nav2) 7.4% 30%,transparent 30.4% 33%,var(--nav2) 33.4% 67%,transparent 67.4%)}.lkop>*{position:relative;z-index:1}.lkop::before{width:min(86vh,560px);aspect-ratio:1;left:-24%;bottom:-34%}.lkop::after{width:min(56vh,360px);aspect-ratio:1;right:-14%;top:-20%}

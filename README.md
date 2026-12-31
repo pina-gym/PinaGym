@@ -32,6 +32,8 @@ Aplikasi manajemen gym dengan dashboard dan menu yang berbeda untuk tiap role (A
 - **Suara check-in**: suara Google yang menyebut nama (di Windows: suara Windows), suara robot tanpa internet, rekaman sendiri, nada saja, atau mati; diatur di Lainnya, Suara
 - **Panduan di dalam aplikasi**: tur singkat saat pertama masuk, 9 langkah memulai untuk admin, dan 34 latihan langsung di halaman aslinya memakai data contoh (data gym tidak tersentuh); ada di Lainnya, Panduan. Kodenya di `tur.js` dan `tur.css`
 - **Kartu member JPG atau PDF**: format dipilih di jendela kartu dan diingat per perangkat; berlaku untuk unduh dan kirim WhatsApp
+- **Ubah dan hapus transaksi**: kasir untuk transaksinya sendiri, admin untuk semua (diatur di Hak akses); stok, masa aktif, dan rekap shift ikut disesuaikan, dan setiap perubahan tercatat beserta alasannya
+- **Shift ditutup otomatis** jam 23:59 kalau lupa ditutup; kas fisiknya bisa diisi keesokan harinya. Tanggal ikut berganti walau aplikasi tidak pernah dimatikan
 - **Tema warna**: bawaan hijau terang dan hitam, 10 tema solid, 6 tema kalem, atau warna bebas, plus mode terang/gelap (menu Lainnya → Tema warna).
 
 ## Pakai

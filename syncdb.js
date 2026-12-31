@@ -9,7 +9,7 @@ const save=()=>{try{KV.setLazy(KS,()=>JSON.stringify(sy))}catch(e){}};
 const st={busy:false,err:'',msg:'',up:0,down:0,join:null};
 const on=()=>localStorage.getItem(KO)!=='1';
 const h53=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36)};
-const ARR=['members','tx','checkins','products','tpl','users','trainers','tsess','visits','shifts','promos','opname','padj'];
+const ARR=['members','tx','checkins','products','tpl','users','trainers','tsess','visits','shifts','promos','opname','padj','txlog'];
 const COLL={pkg:{get:()=>PKG,set:a=>{PKG.length=0;PKG.push(...a)}}};
 ARR.forEach(k=>COLL[k]={get:()=>S[k],set:a=>{S[k]=a}});
 const permObj=()=>Object.fromEntries(Object.entries(S.rolePerms).map(([k,v])=>[k,[...v]]));
@@ -93,7 +93,7 @@ setInterval(()=>{if(document.visibilityState==='visible')run('timer')},90*1000);
 addEventListener('online',()=>setTimeout(()=>run('online'),1500));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>run('visible'),800)});
 addEventListener('DOMContentLoaded',()=>setTimeout(()=>run('start'),3500));
-return{st,run,dirty,joinDo,on,setOn:v=>{v?localStorage.removeItem(KO):localStorage.setItem(KO,'1')},last:()=>sy.last,pendN:()=>Object.keys(sy.pend).length,joined:()=>sy.joined,
+return{jejak:()=>sy.r,jam:(c,id)=>{const o=sy.r[c+'|'+id];return o&&!o[2]?o[1]:0},st,run,dirty,joinDo,on,setOn:v=>{v?localStorage.removeItem(KO):localStorage.setItem(KO,'1')},last:()=>sy.last,pendN:()=>Object.keys(sy.pend).length,joined:()=>sy.joined,
  reset:f=>{sy={cur:0,r:{},pend:{},joined:false,last:0};st.join=null;st.err='';forceRep=!!f;save()},ui}})();
 /* simpan lokal -> jadwalkan sinkron */
 {const _p=persist;persist=function(){_p.apply(this,arguments);SY.dirty()}}
