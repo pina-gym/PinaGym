@@ -43,7 +43,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
-          target: google_apis
+          target: default   # tanpa aplikasi Google: di gambar google_apis emulatornya mati sesaat setelah menyala
           arch: x86_64
           profile: pixel_6
           disable-animations: true
