@@ -5,9 +5,10 @@ mkdir -p uji-apk
 P=id.pinagym.app
 layar() { adb exec-out screencap -p > "uji-apk/$1.png"; }
 dump() { adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1 || true; adb shell cat /sdcard/u.xml 2>/dev/null > uji-apk/u.xml || true; }
-tunggu() { i=0; while [ $i -lt 30 ]; do dump; if grep -q "$1" uji-apk/u.xml; then echo "ada: $1"; return 0; fi; i=$((i+1)); sleep 2; done; echo "TIDAK MUNCUL: $1"; layar gagal; adb logcat -d | grep -iE "AndroidRuntime|chromium|pinagym" | tail -40; exit 1; }
+tunggu() { i=0; while [ $i -lt 30 ]; do dump; if ! adb get-state >/dev/null 2>&1; then echo "EMULATOR HILANG saat menunggu $1, putaran $i, $(date +%T)"; sudo dmesg -T | tail -25; free -m; tail -60 uji-apk/logcat.txt; exit 1; fi; if grep -q "$1" uji-apk/u.xml; then echo "ada: $1"; return 0; fi; i=$((i+1)); sleep 2; done; echo "TIDAK MUNCUL: $1"; layar gagal; adb logcat -d | grep -iE "AndroidRuntime|chromium|pinagym" | tail -40; exit 1; }
 adb install -r "$1"
 adb logcat -c
+adb logcat > uji-apk/logcat.txt &
 adb shell am start -W -n $P/.MainActivity
 tunggu "Masuk"
 layar 1-masuk
