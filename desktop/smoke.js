@@ -38,6 +38,19 @@ exports.run = function (win, backup, dir, phase, printer, installer, runInstalle
       } else {
         check('dataMasihAda', await js("S.settings.gym_name === 'Uji Gym' && S.settings.theme_color === 'pina'"));
       }
+      if (phase === '1') {
+        check('sambutan', await wait("!!document.querySelector('#modal .tsl')"));
+        await js("document.querySelector('[data-a=turmulai]').click(); 1"); await pause(600); await shot('tur');
+        check('turJalan', await js("!!Tur.berjalan() && !!document.querySelector('#tur .tk')"));
+        await js("document.querySelector('[data-tur=keluar]').click(); 1");
+        const sebelum = await js('KV.flush().then(() => JSON.stringify(snap()))');
+        await js("Tur.latih('daftar').then(() => 1)"); await pause(800); await shot('latihan');
+        check('latihanTerpisah', await js("LAT.on && !!Tur.berjalan() && S.settings.gym_name === 'Uji Gym'"));
+        await js("persist(); document.querySelector('[data-tur=keluar]').click(); 1"); await pause(300);
+        check('dataKembali', (await js('JSON.stringify(snap())')) === sebelum && !(await js('LAT.on')));
+      } else {
+        check('sambutanSekali', !(await js("!!document.querySelector('#modal .tsl')")));
+      }
       check('hurufLokal', await js("document.fonts.load('600 16px \"Geist\"').then(f => f.length > 0)"));
       check('pembacaQR', await js('loadJsQR()'));
       check('suaraRobot', await js("Promise.all([Suara.berkas(1), Suara.berkas(2)]).then(b => b.every((x, i) => x.duration >= Math.max(...Object.values(Suara.TAB[i + 1]).map(t => t[0] + t[1]))))"));

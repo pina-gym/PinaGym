@@ -32,4 +32,4 @@ function wrmShow(){
  return _x.apply(this,arguments)}}
 {const _r=render;render=function(){_r.apply(this,arguments);try{wrmShow()}catch(e){}}}
 {const _v=renderView;renderView=function(){_v.apply(this,arguments);try{wrmShow()}catch(e){}}}
-setInterval(()=>{try{wrmShow()}catch(e){}},60000);
+setInterval(()=>{if(typeof turSibuk==='function'&&turSibuk())return;try{wrmShow()}catch(e){}},60000);

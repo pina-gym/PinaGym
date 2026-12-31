@@ -97,7 +97,7 @@ cartHtml=()=>`<div class="cartm"><h2 style="margin:0 0 4px">Pesanan</h2>${isiPes
 const LAIN=[['Member',[['register','Daftar baru','adduser'],['extend','Perpanjang','refresh'],['checkin','Check-in','scan'],['visits','Kunjungan','visit'],['packages','Paket','box'],['cards','Cetak kartu','idcard'],['members','Member','user'],['whatsapp','WhatsApp','chat']]],
  ['Penjualan',[['pos','Kasir','cart'],['products','Produk','bottle'],['opname','Hitung stok','clip'],['promos','Promo','tag'],['transactions','Transaksi','receipt'],['reprint','Cetak ulang','print'],['shifts','Shift kasir','clock'],['reports','Laporan','chart']]],
  ['Tim',[['trainers','Trainer','bar'],['tsessions','Sesi trainer','cal'],['payroll','Gaji','cash'],['users','Pengguna','team'],['permissions','Hak akses','lock']]],
- ['Pengaturan',[['gym','Profil gym','gymhome'],['theme','Tema warna','palet'],['suara','Suara','suara'],['system','Sistem','cog'],['backup','Backup','cloud'],['activity','Aktivitas','list'],['security','Uji akses','shield']]]];
+ ['Pengaturan',[['gym','Profil gym','gymhome'],['theme','Tema warna','palet'],['suara','Suara','suara'],['system','Sistem','cog'],['backup','Backup','cloud'],['activity','Aktivitas','list'],['security','Uji akses','shield'],['panduan','Panduan','buku']]]];
 const menuGrup=()=>{const ada=new Set(LAIN.flatMap(g=>g[1].map(x=>x[0]))),sisa=MENU.filter(m=>!ada.has(m[0])&&!['dashboard','lain'].includes(m[0])).map(m=>[m[0],m[1],m[3]]);return[...LAIN,['Menu lain',sisa]]};
 /* laptop, EXE, dan jendela lebar: daftar menu di samping. Android dan layar sempit: menu bawah + grid ikon */
 const lebarL=()=>!document.documentElement.classList.contains('droid')&&matchMedia('(min-width:640px)').matches;

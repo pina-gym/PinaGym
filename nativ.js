@@ -81,7 +81,7 @@ const NatApp=(()=>{
   if(st==='gagal'){jalan=false;tampilUpd(String(x||'Pembaruan gagal. Coba lagi.'))}};
  async function cekUpdate(){if(jalan){tampilUpd();return}try{(await cari())?tampilUpd():toast('PinaGym sudah versi terbaru ('+ver()+').')}catch(e){toast('Tidak bisa memeriksa pembaruan. Periksa internet.')}}
  /* pop-up otomatis: dicek saat dibuka lalu tiap 6 jam; tidak menyela pop-up lain atau pesanan yang sedang diisi; "Nanti" menunda 24 jam */
- const sibuk=()=>jalan||!!document.querySelector('#modal .modal')||!!document.getElementById('ci')||(S.cart&&Object.keys(S.cart).length>0);
+ const sibuk=()=>jalan||turSibuk()||!!document.querySelector('#modal .modal')||!!document.getElementById('ci')||(S.cart&&Object.keys(S.cart).length>0);
  async function otomatis(){if(!navigator.onLine||jalan)return;try{if(!baru||Date.now()-(ub().t||0)>6*36e5)await cari()}catch(e){return}
   if(baru&&!(ub().v===baru.v&&Date.now()<(ub().s||0))&&!sibuk())tampilUpd()}
  addEventListener('DOMContentLoaded',()=>{setTimeout(otomatis,5000);setInterval(otomatis,60000*3)});

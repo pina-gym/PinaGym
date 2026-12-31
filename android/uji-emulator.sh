@@ -34,6 +34,9 @@ for n in re.findall(r'<node[^>]*>', s):
         if d > b and c > a: print((a + c) // 2, (b + d) // 2); break
 PY
 ); test -n "$XY" || { echo "TIDAK ADA TOMBOL: $1"; layar gagal; exit 1; }; echo "ketuk $1 di $XY"; adb shell input tap $XY; sleep 2; }
+tunggu "Selamat datang"; layar 2a-sambutan
+ketuk "Mulai tur"; tunggu "1 dari"; layar 2b-tur
+ketuk "Tutup tur"
 ketuk "Lainnya"; adb shell input swipe 500 1500 500 300 300; sleep 2
 ketuk "Suara"
 tunggu "Suara Google"

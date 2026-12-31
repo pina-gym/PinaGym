@@ -61,6 +61,7 @@ function after(changed){if(!changed)return;
 let persistRaw=()=>{try{KV.setLazy(KEY,()=>JSON.stringify(snap()))}catch(e){}};
 
 async function run(why){
+ if(typeof LAT!=='undefined'&&LAT.on)return{ok:false};
  if(st.busy||!ready()||!navigator.onLine)return{ok:false};
  if(st.join)return{ok:false};
  st.busy=true;st.err='';ui();

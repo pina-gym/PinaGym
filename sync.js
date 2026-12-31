@@ -87,7 +87,7 @@ async function remove(id){return viaCode()?rpc('pinagym_backup_del',{p_id:id}):r
 
 const autoOn=()=>!(S.settings.auto_backup===0||S.settings.auto_backup==='0');
 const due=()=>live()&&autoOn()&&bk.date!==T0&&navigator.onLine&&!st.busy;
-async function auto(){if(due()){const r=await backupNow('auto');if(!r.ok)st.err=r.msg}}
+async function auto(){if(!(typeof LAT!=='undefined'&&LAT.on)&&due()){const r=await backupNow('auto');if(!r.ok)st.err=r.msg}}
 setInterval(()=>{if(document.visibilityState==='visible')auto()},10*60*1000);
 addEventListener('online',()=>setTimeout(auto,1500));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(auto,1000)});
