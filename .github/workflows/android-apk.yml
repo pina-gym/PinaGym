@@ -16,7 +16,7 @@ env:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # versi terbaru membuat emulator mati di tengah uji
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
