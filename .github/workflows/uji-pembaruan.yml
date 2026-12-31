@@ -47,6 +47,8 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
+          # pengolah gambar bawaan (swiftshader) membuat emulatornya mati di tengah uji
+          emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim
           script: sh android/uji-pembaruan.sh lama.apk
       - uses: actions/upload-artifact@v4
         if: always()

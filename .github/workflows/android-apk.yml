@@ -16,7 +16,7 @@ env:
 
 jobs:
   build:
-    runs-on: ubuntu-24.04   # versi terbaru membuat emulator mati di tengah uji
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -74,6 +74,8 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
+          # pengolah gambar bawaan (swiftshader) membuat emulatornya mati di tengah uji
+          emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim
           script: sh android/uji-emulator.sh "PinaGym-$VER.apk"
 
       - uses: actions/upload-artifact@v4
