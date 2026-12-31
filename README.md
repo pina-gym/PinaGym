@@ -31,6 +31,7 @@ Aplikasi manajemen gym dengan dashboard dan menu yang berbeda untuk tiap role (A
 - **Member harian = catatan kunjungan**: paket 1 hari tidak membuat member, kartu, atau ucapan WhatsApp ; nama wajib diisi, alamat dan nomor WA opsional; tercatat di Data Member → tab Harian. POS bisa mencari pengunjung yang sudah tercatat agar data terisi otomatis (bisa difilter hari ini / 7 hari / bulan ini). Pengunjung bisa di-**Upgrade jadi member** bulanan atau tahunan (isi nama, HP, alamat, trainer bila perlu). Data Member punya tab Bulanan / Harian / Semua.
 - **Suara check-in**: suara Google yang menyebut nama (di Windows: suara Windows), suara robot tanpa internet, rekaman sendiri, nada saja, atau mati; diatur di Lainnya, Suara
 - **Panduan di dalam aplikasi**: tur singkat saat pertama masuk, 9 langkah memulai untuk admin, dan 34 latihan langsung di halaman aslinya memakai data contoh (data gym tidak tersentuh); ada di Lainnya, Panduan. Kodenya di `tur.js` dan `tur.css`
+- **Kartu member JPG atau PDF**: format dipilih di jendela kartu dan diingat per perangkat; berlaku untuk unduh dan kirim WhatsApp
 - **Tema warna**: bawaan hijau terang dan hitam, 10 tema solid, 6 tema kalem, atau warna bebas, plus mode terang/gelap (menu Lainnya → Tema warna).
 
 ## Pakai

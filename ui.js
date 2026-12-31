@@ -75,10 +75,12 @@ P.whatsapp=()=>{const t=S.tpl.find(x=>x.id==S.wa.t)||S.tpl[0]||{id:'',name:'',bo
  <div class="card"><h2>Kirim manual</h2>${cw?'':'<p class="mut">Role Anda tidak memiliki hak akses kirim WhatsApp.</p>'}${tbl(['Nama','Kode','Berakhir',''],l.map(m=>`<tr><td>${esc(m.name)}</td><td>${m.code}</td><td>${m.end}</td><td>${cw&&m.phone?`<button class="btn sm" data-a="wasend" data-v="${m.id}" data-t="${esc(t.id)}">Kirim WA</button>`:''}</td></tr>`))}</div>`};
 
 /* ---------- aksi klik ---------- */
+const FMT=()=>Card.fmt().toUpperCase();
+const pilFmt=()=>`<div class="r1 fmk"><span>Format kartu</span><span class="sg">${[['jpg','JPG (gambar)'],['pdf','PDF']].map(([k,l])=>`<button type="button" class="${Card.fmt()===k?'on':''}" aria-pressed="${Card.fmt()===k}" data-a="cardfmt" data-v="${k}">${l}</button>`).join('')}</span></div>`;
 function showCard(id){const m=S.members.find(x=>x.id===id);if(!m)return;S.cardM=id;
- modal(`<div style="max-width:420px;margin:auto">${Card.svg(m,{gym:S.settings.gym_name,pkg:pkgName(m.pkg),end:m.end})}</div><p class="mut" style="margin:10px 0">QR berisi kode <b>${esc(m.code)}</b> untuk check-in. Ukuran cetak 85,6 × 54 mm (kartu ATM).</p><div class="pill" style="flex-wrap:wrap;justify-content:flex-end"><button class="btn ghost" data-a="cardprint">${ico('print')} Cetak</button><button class="btn ghost" data-a="cardpdf">Unduh PDF</button>${canCW()&&m.phone?`<button class="btn" data-a="cardwa">${ico('chat')} Kirim PDF ke WhatsApp</button>`:''}<button class="btn ghost" data-a="mclose">Tutup</button></div>`)}
+ modal(`<div style="max-width:420px;margin:auto">${Card.svg(m,{gym:S.settings.gym_name,pkg:pkgName(m.pkg),end:m.end})}</div><p class="mut" style="margin:10px 0">QR berisi kode <b>${esc(m.code)}</b> untuk check-in. Ukuran cetak 85,6 × 54 mm (kartu ATM).</p>${pilFmt()}<div class="pill" style="flex-wrap:wrap;justify-content:flex-end"><button class="btn ghost" data-a="cardprint">${ico('print')} Cetak</button><button class="btn ghost" data-a="cardpdf">Unduh ${FMT()}</button>${canCW()&&m.phone?`<button class="btn" data-a="cardwa">${ico('chat')} Kirim ${FMT()} ke WhatsApp</button>`:''}<button class="btn ghost" data-a="mclose">Tutup</button></div>`)}
 const welcomeTxt=m=>fillTpl(tplBy('Selamat Datang').body,m)+'\n\nKartu member Anda terlampir (kode '+m.code+'). Tunjukkan QR saat check-in.';
-function waFlow(m){modal(`<div style="max-width:440px;margin:auto"><h2 style="margin:0 0 6px">Kirim kartu + sambutan</h2><p class="mut" style="margin:0 0 10px">${esc(m.name)} (${m.code}). WhatsApp tidak mengizinkan teks dan berkas dikirim sekaligus oleh aplikasi, jadi kirim dua langkah berikut. Tiap langkah cukup satu ketukan.</p><div class="note" style="white-space:pre-wrap;max-height:160px;overflow:auto">${esc(welcomeTxt(m))}</div><div class="form"><button class="btn" data-a="cwtext" data-v="${m.id}">${ico('chat')} 1. Kirim ucapan selamat datang</button><button class="btn" data-a="cwfile" data-v="${m.id}">${ico('card')} 2. Kirim PDF kartu member</button></div><p style="text-align:right;margin:12px 0 0"><button class="btn ghost" data-a="mclose">Tutup</button></p></div>`)}
+function waFlow(m){modal(`<div style="max-width:440px;margin:auto"><h2 style="margin:0 0 6px">Kirim kartu + sambutan</h2><p class="mut" style="margin:0 0 10px">${esc(m.name)} (${m.code}). WhatsApp tidak mengizinkan teks dan berkas dikirim sekaligus oleh aplikasi, jadi kirim dua langkah berikut. Tiap langkah cukup satu ketukan.</p><div class="note" style="white-space:pre-wrap;max-height:160px;overflow:auto">${esc(welcomeTxt(m))}</div>${pilFmt()}<div class="form" data-wf="${m.id}"><button class="btn" data-a="cwtext" data-v="${m.id}">${ico('chat')} 1. Kirim ucapan selamat datang</button><button class="btn" data-a="cwfile" data-v="${m.id}">${ico('card')} 2. Kirim ${FMT()} kartu member</button></div><p style="text-align:right;margin:12px 0 0"><button class="btn ghost" data-a="mclose">Tutup</button></p></div>`)}
 const cardOpt=m=>({gym:S.settings.gym_name,pkg:pkgName(m.pkg),end:m.end});
 const m0=id=>S.members.find(x=>x.id===id);
 /* notifikasi pop up setelah member baru terdaftar: ajak kirim WA selamat datang + kartu */
@@ -88,20 +90,21 @@ function waNotify(mid){const m=m0(mid);const old=document.getElementById('wan');
  d.innerHTML=`<b>Member baru terdaftar</b><p>${esc(m.name)} (${m.code}). Kirim ucapan selamat datang dan kartu member lewat WhatsApp?</p><div class="pill"><button class="btn" data-a="wanopen" data-v="${m.id}">${ico('chat')} Kirim sekarang</button><button class="btn ghost" data-a="wanclose">Nanti</button></div>`;
  document.body.appendChild(d)}
 function afterReg(mid){waNotify(mid);const b=document.querySelector('#modal .modal p');if(!b)return;
- b.insertAdjacentHTML('afterbegin',`<button class="btn ghost" data-a="mcard" data-v="${mid}" style="margin-right:6px">Kartu Member</button>${canCW()&&m0(mid)&&!isDaily(m0(mid).pkg)?`<button class="btn" data-a="cwfile" data-v="${mid}" style="margin-right:6px">${ico('card')} Kirim PDF Kartu</button>`:''}${canWa()?`<button class="btn" data-a="wawelcome" data-v="${mid}" style="margin-right:6px">${ico('chat')} Kirim WA Selamat Datang</button>`:''}`)}
+ b.insertAdjacentHTML('afterbegin',`<button class="btn ghost" data-a="mcard" data-v="${mid}" style="margin-right:6px">Kartu Member</button>${canCW()&&m0(mid)&&!isDaily(m0(mid).pkg)?`<button class="btn" data-a="cwfile" data-v="${mid}" style="margin-right:6px">${ico('card')} Kirim Kartu (${FMT()})</button>`:''}${canWa()?`<button class="btn" data-a="wawelcome" data-v="${mid}" style="margin-right:6px">${ico('chat')} Kirim WA Selamat Datang</button>`:''}`)}
 
 
 function extraClick(a,v,el){
  const D=el.dataset;if(a!=='cfyes')CUR={a,v,d:{...D}};
  if(a==='mcard'){if(can('member.view'))showCard(v);return true}
  if(a==='cardprint'){const m=S.members.find(x=>x.id===S.cardM);if(m)Card.print(m,cardOpt(m));return true}
- if(a==='cardpdf'){const m=S.members.find(x=>x.id===S.cardM);if(m){Card.download(Card.pdf(m,cardOpt(m)),'Kartu-'+m.code+'.pdf');log('kartu_pdf',m.code)}return true}
+ if(a==='cardpdf'){const m=S.members.find(x=>x.id===S.cardM);if(m)Card.berkas(m,cardOpt(m)).then(x=>{Card.download(x.b,x.n);log('kartu_'+Card.fmt(),m.code)}).catch(e=>toast('Kartu gagal dibuat: '+(e.message||e)));return true}
+ if(a==='cardfmt'){Card.setFmt(v);const w=document.querySelector('#modal [data-wf]'),m=w&&m0(w.dataset.wf);if(m)waFlow(m);else showCard(S.cardM);return true}
  if(a==='wanclose'){const n=document.getElementById('wan');if(n)n.remove();return true}
  if(a==='wanopen'){const n=document.getElementById('wan');if(n)n.remove();const m=m0(v);if(m&&canCW())waFlow(m);return true}
  if(a==='cardwa'){const m=S.members.find(x=>x.id===S.cardM);if(!m||!canCW())return true;waFlow(m);return true}
  if(a==='cwtext'){const m=S.members.find(x=>x.id===v);if(m&&canCW()&&m.phone){openWa('https://wa.me/'+waNum(m.phone)+'?text='+encodeURIComponent(welcomeTxt(m)));log('wa_sambutan',m.code)}return true}
  if(a==='cwfile'){const m=S.members.find(x=>x.id===v);if(!m||!canCW())return true;const t=welcomeTxt(m);copyText(t);
-  Card.share(m,cardOpt(m),t,null).then(r=>{log('kartu_wa',m.code);toast(r==='download'?'PDF kartu diunduh. Lampirkan ke chat WhatsApp member.':'Teks sambutan juga disalin: tempel sebagai keterangan bila belum muncul.')});return true}
+  Card.share(m,cardOpt(m),t,null).then(r=>{log('kartu_wa',m.code);toast(r==='download'?FMT()+' kartu diunduh. Lampirkan ke chat WhatsApp member.':'Teks sambutan juga disalin: tempel sebagai keterangan bila belum muncul.')}).catch(e=>toast('Kartu gagal dibuat: '+(e.message||e)));return true}
  if(a==='wasend'){const m=S.members.find(x=>x.id===v),t=S.tpl.find(x=>x.id===D.t)||S.tpl[0];if(!m||!canWa()||!t)return true;
   if(!openWa(waLink(m,t.body)))toast('Nomor HP member kosong.');else log('wa_kirim',m.code);return true}
  if(a==='wawelcome'){const m=S.members.find(x=>x.id===v);if(!m||!canWa())return true;
@@ -172,31 +175,39 @@ const lumi=a=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.0
 const kontras=(a,b)=>{const x=lumi(a),y=lumi(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
 /* dari satu warna dasar dihitung semua warna lain, teks selalu dijaga tetap terbaca */
 /* tema bawaan: hitam, hijau terang dan putih seperti logo PinaGym, warnanya tetap (tidak dihitung) */
-const PINA={L:'--brand:#c3ea2b;--brand-d:#475a00;--brand-soft:#eaf4c8;--brand-ink:#14170a;--head:#f6f7f5;--head-ink:#171a18;--bg:#f6f7f5;--surface:#ffffff;--line:#dfe3dd;--ink:#171a18;--mut:#59615c;--kur:#d0d6ce',
+const PINA={L:'--brand:#c3ea2b;--brand-d:#475a00;--brand-soft:#eaf4c8;--brand-ink:#14170a;--head:#eceee9;--head-ink:#171a18;--bg:#eceee9;--surface:#ffffff;--line:#dfe3dd;--ink:#171a18;--mut:#59615c;--kur:#d0d6ce',
  D:'--brand:#c3ea2b;--brand-d:#c3ea2b;--brand-soft:#252b1b;--brand-ink:#14170a;--head:#111314;--head-ink:#f2f4f1;--bg:#111314;--surface:#1a1d1f;--line:#2b3033;--ink:#f2f4f1;--mut:#a0a8a3;--kur:#363c40',head:'#f6f7f5',headD:'#111314'};
 const temaPina=()=>themeHex()===PRESET.pina[1];
 function palette(h){if(h===PRESET.pina[1])return PINA;const c=hex2(h);if(!c)return null;const W=[255,255,255],K=[18,17,15],INK=[43,39,32];
  const on=bg=>{const L=[mixc(INK,bg,.06),W,[12,11,10]];return L.find(x=>kontras(x,bg)>=4.6)||L.sort((a,b)=>kontras(b,bg)-kontras(a,bg))[0]};
  const teks=(bg,ke)=>{let t=c;for(let i=0;i<20&&kontras(t,bg)<5.2;i++)t=mixc(t,ke,.12);return t};
- const abu=mixc(c,Array(3).fill((c[0]+c[1]+c[2])/3),.35),pekat=lumi(c)<.45||Math.max(...c)-Math.min(...c)>150,soft=mixc(c,W,pekat?.88:.72),bgL=mixc(c,W,pekat?.965:.94);
+ const abu=mixc(c,Array(3).fill((c[0]+c[1]+c[2])/3),.35),pekat=lumi(c)<.45||Math.max(...c)-Math.min(...c)>150,soft=mixc(c,W,pekat?.88:.72),bgL=mixc(mixc(c,W,pekat?.965:.94),[60,66,58],.055);
  const sf=mixc(c,K,.88),bgD=mixc(c,K,.95),bd=lumi(c)<.18?mixc(c,W,.38):mixc(c,K,.12),softD=mixc(c,K,.76);
  const v=o=>Object.entries(o).map(([k,x])=>`--${k}:${typeof x==='string'?x:toHex(x)}`).join(';');
  return{L:v({brand:c,'brand-d':teks(soft,[0,0,0]),'brand-soft':soft,'brand-ink':on(c),kur:mixc(abu,W,pekat?.76:.6),head:bgL,'head-ink':'#22262b',bg:bgL,surface:'#ffffff',line:mixc(abu,W,pekat?.84:.72),ink:pekat?'#22262b':'#29261f',mut:pekat?'#5a6067':'#625f57'}),
   D:v({brand:bd,'brand-d':teks(softD,W),'brand-soft':softD,'brand-ink':on(bd),kur:mixc(c,K,.64),head:bgD,'head-ink':'#efede7',bg:bgD,surface:sf,line:mixc(c,K,.72),ink:'#efede7',mut:'#b0aca2'}),head:toHex(bgL),headD:toHex(bgD)}}
 const themeHex=()=>{const t=S.settings.theme_color;if(PRESET[t])return PRESET[t][1];if(OLDC[t])return OLDC[t];return hex2(t)?(t[0]==='#'?t:'#'+t).toLowerCase():PRESET.pina[1]};
 const getMode=()=>{try{return localStorage.getItem('pinagym.mode')||(temaPina()?'dark':'light')}catch(e){return'light'}};
+/* warna solid untuk menu dan kepala halaman, diturunkan dari warna tema */
+function navWarna(){const pina=temaPina(),c=hex2(themeHex())||[195,234,43],K=[14,17,13],W=[255,255,255];
+ const buat=gelap=>{let n=pina?(gelap?[33,42,17]:[29,37,15]):mixc(c,K,gelap?.62:.3),i=0;while(kontras(W,n)<(gelap?9:6.4)&&i++<20)n=mixc(n,K,.12);
+  const aktif=pina||kontras(c,n)>=3.4&&lumi(c)>.3?c:[255,255,255],tn=aktif===c||pina?[20,23,10]:n;
+  return{h:toHex(n),v:`--nav:${toHex(n)};--nav2:${toHex(mixc(n,W,.1))};--nav-ink:#fbfcf9;--nav-mut:${toHex(mixc(n,W,.78))};--nav-on:${toHex(aktif)};--nav-ton:${toHex(tn)};--garis:${toHex(pina?c:mixc(c,W,lumi(c)>.3?.1:.42))}`}};
+ const l=buat(0),d=buat(1);return{L:l.v,D:d.v,hL:l.h,hD:d.h}}
 function applyTheme(){
  const m=getMode(),root=document.documentElement,p=palette(themeHex());root.classList.toggle('t-pina',temaPina());
+ root.classList.toggle('terang',m==='light'||m==='auto'&&!matchMedia('(prefers-color-scheme:dark)').matches);
  if(m==='auto')root.removeAttribute('data-theme');else root.setAttribute('data-theme',m);
+ const nv=navWarna(),L=p.L+';'+nv.L,D=p.D+';'+nv.D;
  let st=document.getElementById('thm');if(!st){st=document.createElement('style');st.id='thm';document.head.appendChild(st)}
- const css=`:root{${p.L}}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){${p.D}}}:root[data-theme="dark"]{${p.D}}`;if(st.textContent!==css)st.textContent=css;
+ const css=`:root{${L}}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){${D}}}:root[data-theme="dark"]{${D}}`;if(st.textContent!==css)st.textContent=css;
  const dark=m==='dark'||(m==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches);
- const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=dark?p.headD:p.head}
+ const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=dark?nv.hD:nv.hL}
 {const _rv=renderView;renderView=function(){applyTheme();try{Card.siapkan()}catch(e){}return _rv.apply(this,arguments)}}
 const autoOn=()=>{const v=S.settings.auto_wa;return!(v===0||v==='0'||v===false)};
 const _sys=P.system;
 P.system=()=>_sys()+`<div class="card"><h2>Tampilan</h2><p class="mut">Warna aplikasi dan mode terang atau gelap.</p><button class="btn ghost" data-a="go" data-v="theme">Buka Tema Warna</button></div>
- <div class="card"><h2>WhatsApp otomatis saat daftar</h2><p class="mut">Setelah member didaftarkan, WhatsApp langsung terbuka dengan pesan sambutan. Untuk paket selain harian, kartu member (PDF) ikut dikirim: di ponsel lewat menu bagikan, di komputer PDF diunduh lalu dilampirkan manual.</p>
+ <div class="card"><h2>WhatsApp otomatis saat daftar</h2><p class="mut">Setelah member didaftarkan, WhatsApp langsung terbuka dengan pesan sambutan. Untuk paket selain harian, kartu member (JPG atau PDF) ikut dikirim: di ponsel lewat menu bagikan, di komputer berkasnya diunduh lalu dilampirkan manual.</p>
  <button class="btn ${autoOn()?'':'ghost'}" data-a="autowa">${autoOn()?'Aktif (klik untuk matikan)':'Nonaktif (klik untuk aktifkan)'}</button></div>`;
 const _ec=extraClick;
 extraClick=function(a,v,el){
@@ -273,7 +284,10 @@ function autoSend(m){
  if(!autoOn()||!canCW()||!m||!m.phone)return false;
  const tp=tplBy('Selamat Datang');markSent('w|'+m.id,m.id);log('wa_otomatis',m.code);
  if(!isDaily(m.pkg)){
-  openWa('https://wa.me/'+waNum(m.phone)+'?text='+encodeURIComponent(welcomeTxt(m)));toast('Ucapan dibuka di WhatsApp. Setelah terkirim, kembali ke sini dan ketuk Kirim PDF Kartu.')}
+  openWa('https://wa.me/'+waNum(m.phone)+'?text='+encodeURIComponent(welcomeTxt(m)));toast('Ucapan dibuka di WhatsApp. Setelah terkirim, kembali ke sini dan ketuk Kirim Kartu.')}
  else openWa(waLink(m,tp.body));
  return true}
 
+
+/* mode ikut perangkat: panel mode terang ikut berganti saat perangkat berpindah gelap/terang */
+try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{if(getMode()==='auto')applyTheme()})}catch(e){}

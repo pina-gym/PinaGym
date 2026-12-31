@@ -63,6 +63,11 @@ exports.run = function (win, backup, dir, phase, printer, installer, runInstalle
       const pdf = path.join(dir, 'PinaGym', 'Kartu-uji.pdf');
       for (let i = 0; i < 50 && !fs.existsSync(pdf); i++) { await pause(100); }
       check('unduhKartu', fs.existsSync(pdf) && fs.statSync(pdf).size > 3000);
+      await js("Card.gambar(S.members[0], cardOpt(S.members[0])).then(x => { Card.download(x, 'Kartu-uji.jpg'); return 1; })");
+      const jpg = path.join(dir, 'PinaGym', 'Kartu-uji.jpg');
+      for (let i = 0; i < 50 && !fs.existsSync(jpg); i++) { await pause(100); }
+      await pause(300);
+      check('unduhKartuJpg', fs.existsSync(jpg) && fs.statSync(jpg).size > 20000 && fs.readFileSync(jpg)[0] === 0xff);
       const b = await js('window.PinaDesktop.backup(KV.get(KEY))');
       check('salinanHarian', b.ok && backup.list().length === 1);
       check('daftarPrinter', await js('window.PinaDesktop.printers().then(l => Array.isArray(l))'));

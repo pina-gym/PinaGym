@@ -106,11 +106,20 @@ function print(m,o){
 
 function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 
-/* Kirim PDF: lembar bagikan perangkat (pilih WhatsApp lalu kontak). Di komputer: unduh PDF dan buka chat nomor member. */
+/* gambar JPG 1712 x 1080: sudut kartu dibuat siku karena JPG tidak mengenal latar tembus pandang */
+function gambar(m,o){return new Promise((res,rej)=>{
+ const s=svg(m,o).replace('<svg ',`<svg width="${W*2}" height="${H*2}" `).replace(`height="${H}" rx="34"`,`height="${H}"`),im=new Image();
+ im.onload=()=>{try{const c=document.createElement('canvas');c.width=W*2;c.height=H*2;const g=c.getContext('2d');g.fillStyle=warna().a;g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?res(b):rej(new Error('gambar kosong')),'image/jpeg',.93)}catch(e){rej(e)}};
+ im.onerror=()=>rej(new Error('kartu tidak bisa digambar'));im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)})}
+/* format pilihan pengguna di perangkat ini: pdf (bawaan) atau jpg */
+const KF='pinagym.kartu',fmt=()=>{try{return localStorage.getItem(KF)==='jpg'?'jpg':'pdf'}catch(e){return'pdf'}},setFmt=v=>{try{localStorage.setItem(KF,v==='jpg'?'jpg':'pdf')}catch(e){}};
+async function berkas(m,o){const j=fmt()==='jpg';return{b:j?await gambar(m,o):pdf(m,o),n:'Kartu-'+m.code+(j?'.jpg':'.pdf'),t:j?'image/jpeg':'application/pdf'}}
+
+/* Kirim kartu: lembar bagikan perangkat (pilih WhatsApp lalu kontak). Di komputer: unduh berkasnya dan buka chat nomor member. */
 async function share(m,o,text,waUrl){
- const b=pdf(m,o),name='Kartu-'+m.code+'.pdf',f=new File([b],name,{type:'application/pdf'});
+ const{b,n:name,t}=await berkas(m,o),f=new File([b],name,{type:t});
  try{if(/Android|iPhone|iPad/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text,title:'Kartu Member '+o.gym});return'shared'}}
  catch(e){if(e&&e.name==='AbortError')return'cancel'}
  download(b,name);if(waUrl)openWa(waUrl);return'download'}
 
-return{warna,siapkan,svg,pdf,sheetPdf,print,download,share,jpg,SHEET}})();
+return{warna,siapkan,svg,pdf,gambar,berkas,fmt,setFmt,sheetPdf,print,download,share,jpg,SHEET}})();

@@ -2,9 +2,11 @@
 const pOpts=()=>({canReg:can('member.create'),canExt:can('member.extend')});
 function posItems(){const o=pOpts(),q=String(S.pf||'').trim().toLowerCase(),tab=S.ptab||'all',L=[];
  if(tab!=='pkg')S.products.forEach(p=>{if(!q||p.name.toLowerCase().includes(q)||(p.bc&&String(p.bc).toLowerCase().includes(q)))L.push({k:'p',id:p.id,name:p.name,price:p.price,sub:p.stock<=0?'Habis':'Stok '+p.stock,off:p.stock<=0,n:S.cart[p.id]||0})});
- if(tab!=='prod'&&(o.canReg||o.canExt))PKG.filter(p=>p.on).forEach(p=>{if(!q||p.name.toLowerCase().includes(q))L.push({k:'k',id:p.id,name:p.name,price:p.price,sub:isDaily(p)?'Harian · tanpa kartu':p.days+' hari'+(p.pt?' + Trainer':''),n:S.ppk===p.id?1:0})});
+ if(tab!=='prod'&&(o.canReg||o.canExt))PKG.filter(p=>p.on).forEach(p=>{if(!q||p.name.toLowerCase().includes(q))L.push({k:'k',id:p.id,name:p.name,price:p.price,sub:isDaily(p)?'Tanpa kartu':p.days+' hari'+(p.pt?' + Trainer':''),n:S.ppk===p.id?1:0})});
  return L}
-const posTiles=()=>{const L=posItems();return L.length?L.map(i=>`<button type="button" class="tile${i.k==='k'?' pk':''}${i.n?' on':''}" data-a="${i.k==='k'?'ppick':'padd'}" data-v="${i.id}"${i.off?' disabled':''}>${i.n?`<span class="qb">${i.k==='k'?'✓':i.n}</span>`:''}${i.k==='k'?'<small class="tg">Paket</small>':''}<b>${esc(i.name)}</b><span class="pr">${rp(i.price)}</span><small>${i.sub}</small></button>`).join(''):'<p class="mut">Tidak ada yang cocok.</p>'};
+const posTiles=()=>{const L=posItems();return L.length?L.map(i=>`<button type="button" class="tile${i.k==='k'?' pk':''}${i.n?' on':''}" data-a="${i.k==='k'?'ppick':'padd'}" data-v="${i.id}"${i.off?' disabled':''}>${i.n?`<span class="qb">${i.k==='k'?'✓':i.n}</span>`:''}<b>${esc(i.name)}</b><span class="pr">${rp(i.price)}</span><small>${i.sub}</small>${i.k==='k'?`<i class="ga pl" aria-hidden="true" data-h="${+(PKG.find(p=>p.id===i.id)||{}).days||1}"></i>`:''}</button>`).join('')+tilTambah():tilTambah()||'<p class="mut">Tidak ada yang cocok.</p>'};
+/* belum ada produk sama sekali: beri jalan ke halaman Produk */
+const tilTambah=()=>S.products.length||S.ptab==='pkg'||S.pf||!allowed('products')||!can('product.manage')?'':`<button type="button" class="tile tmb" data-a="go" data-v="products"><b>Tambah produk</b><small>Minuman, kopi, dan perlengkapan</small><i class="ga">${ico('plus')}</i></button>`;
 function posCart(){const pk=posPkg(),its=S.products.filter(p=>S.cart[p.id]>0);
  if(!its.length&&!pk)return'<p class="mut" style="margin:0">Ketuk produk atau paket untuk menambah.</p>';
  return(pk?`<div class="cl"><span><b>${esc(pk.name)}</b><br><small class="mut">Paket · ${rp(pk.price)}</small></span><button class="btn sm ghost" data-a="ppick" data-v="${pk.id}" aria-label="Hapus paket">×</button></div>`:'')+

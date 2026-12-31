@@ -4,7 +4,7 @@
 (function(){
 /* perangkat Android (aplikasi maupun browser) memakai menu bawah + grid ikon di semua ukuran layar */
 if(window.PinaGymAndroid||/Android/i.test(navigator.userAgent))document.documentElement.classList.add('droid');
-const FILES=['ikon.js','qr.js','card.js','sync.js','app.js','ui.js','ext.js','scan.js','print.js','pay.js','xlsx.js','extra.js','pt.js','pos.js','logo.js','cards.js','daily.js','barcode.js','totals.js','remind.js','shift.js','search.js','storeui.js','syncdb.js','sambung.js','suara.js','tampil.js','nativ.js','tur.js'];
+const FILES=['ikon.js','gambar.js','qr.js','card.js','sync.js','app.js','ui.js','ext.js','scan.js','print.js','pay.js','xlsx.js','extra.js','pt.js','pos.js','logo.js','cards.js','daily.js','barcode.js','totals.js','remind.js','shift.js','search.js','storeui.js','syncdb.js','sambung.js','suara.js','tampil.js','nativ.js','tur.js'];
 const BIG=['pinagym.v1','pinagym.sy','pinagym.prerestore'];
 const mem={},dirty=new Set();let db=null,timer=0,chain=Promise.resolve();
 const ls={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{localStorage.setItem(k,v)},d:k=>{try{localStorage.removeItem(k)}catch(e){}}};
