@@ -13,7 +13,7 @@ const remDays=()=>String(S.settings.remind_days||'7,3,1,0').split(',').map(x=>pa
 function queue(){
  const out=[],R=remDays(),sent=new Set(S.wlog.map(l=>l.k));
  S.members.forEach(m=>{
-  if(m.joined>=iso(addD(TODAY,-7))){const k='w|'+m.id;if(!sent.has(k))out.push({m,k,kind:'welcome',lbl:'Selamat datang',tpl:tplBy('Selamat Datang'),d:-99})}
+  if(!m.imp&&m.joined>=iso(addD(TODAY,-7))){const k='w|'+m.id;if(!sent.has(k))out.push({m,k,kind:'welcome',lbl:'Selamat datang',tpl:tplBy('Selamat Datang'),d:-99})}
   if(m.freeze||((PKG.find(p=>p.id===m.pkg)||{days:30}).days<=1))return;const d=daysLeft(m);let st=null; // tiket harian tidak perlu pengingat
   if(d>=0){const r=R.find(x=>d<=x);if(r!==undefined)st='h'+r}else if(d>=-14)st='x';
   if(!st)return;const k=m.id+'|'+m.end+'|'+st;if(sent.has(k))return;

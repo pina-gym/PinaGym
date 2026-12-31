@@ -34,6 +34,7 @@ Aplikasi manajemen gym dengan dashboard dan menu yang berbeda untuk tiap role (A
 - **Kartu member JPG atau PDF**: format dipilih di jendela kartu dan diingat per perangkat; berlaku untuk unduh dan kirim WhatsApp
 - **Ubah dan hapus transaksi**: kasir untuk transaksinya sendiri, admin untuk semua (diatur di Hak akses); stok, masa aktif, dan rekap shift ikut disesuaikan, dan setiap perubahan tercatat beserta alasannya
 - **Shift ditutup otomatis** jam 23:59 kalau lupa ditutup; kas fisiknya bisa diisi keesokan harinya. Tanggal ikut berganti walau aplikasi tidak pernah dimatikan
+- **Impor member** dari aplikasi lama lewat template CSV: sisa hari dihitung dari lama paket dikurangi hari berjalan, diperiksa dulu sebelum disimpan, dan tidak mengubah laporan penjualan
 - **Tema warna**: bawaan hijau terang dan hitam, 10 tema solid, 6 tema kalem, atau warna bebas, plus mode terang/gelap (menu Lainnya → Tema warna).
 
 ## Pakai

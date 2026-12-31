@@ -97,7 +97,7 @@ cartHtml=()=>`<div class="cartm"><h2 style="margin:0 0 4px">Pesanan</h2>${isiPes
 {const _co=cartOpen;cartOpen=function(){if(S.page==='pos'&&dokL())return;_co()}}
 
 /* ---------- Lainnya: grid ikon, hanya menu yang diizinkan ---------- */
-const LAIN=[['Member',[['register','Daftar baru','adduser'],['extend','Perpanjang','refresh'],['checkin','Check-in','scan'],['visits','Kunjungan','visit'],['packages','Paket','box'],['cards','Cetak kartu','idcard'],['members','Member','user'],['whatsapp','WhatsApp','chat']]],
+const LAIN=[['Member',[['register','Daftar baru','adduser'],['extend','Perpanjang','refresh'],['checkin','Check-in','scan'],['visits','Kunjungan','visit'],['packages','Paket','box'],['cards','Cetak kartu','idcard'],['members','Member','user'],['whatsapp','WhatsApp','chat'],['impor','Impor member','impor']]],
  ['Penjualan',[['pos','Kasir','cart'],['products','Produk','bottle'],['opname','Hitung stok','clip'],['promos','Promo','tag'],['transactions','Transaksi','receipt'],['reprint','Cetak ulang','print'],['shifts','Shift kasir','clock'],['reports','Laporan','chart']]],
  ['Tim',[['trainers','Trainer','bar'],['tsessions','Sesi trainer','cal'],['payroll','Gaji','cash'],['users','Pengguna','team'],['permissions','Hak akses','lock']]],
  ['Pengaturan',[['gym','Profil gym','gymhome'],['theme','Tema warna','palet'],['suara','Suara','suara'],['system','Sistem','cog'],['backup','Backup','cloud'],['activity','Aktivitas','list'],['security','Uji akses','shield'],['panduan','Panduan','buku']]]];

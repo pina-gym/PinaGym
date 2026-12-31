@@ -78,7 +78,7 @@ addEventListener('appinstalled',()=>{window._ip=null;render()});
 function installApp(){const e=window._ip;if(!e)return;e.prompt();e.userChoice.finally(()=>{window._ip=null;render()})}
 ['online','offline'].forEach(ev=>addEventListener(ev,()=>{const n=$('#net');if(n){n.textContent=navigator.onLine?'Online':'Offline';n.className='bd '+(navigator.onLine?'b-ok':'b-warn')}}));
 
-const APPV='v61';
+const APPV='v62';
 const trainerOf=u=>u&&u.tid?S.trainers.find(t=>t.id===u.tid):null;
 const eff=()=>S.rolePerms[S.user.role];
 const can=p=>{const e=eff();return[].concat(p).some(x=>e.has(x))};
@@ -174,7 +174,7 @@ function receipt(t){modal(`<div class="rc"><div style="text-align:center"><b>${e
 function addTx(type,by,method,total,items,extra){const d={id:uid(),inv:'INV'+T0.replace(/-/g,'').slice(2)+String(++S.seq).padStart(4,'0')+'-'+S.dev,date:T0,time:hhmm(),type,by,method,total,items,...(extra||{})};S.tx.push(d);return d}
 function newVisit(name,pkg,method,phone,addr){const p=PKG.find(x=>x.id==pkg),id=uid(),nm=String(name||'').trim();S.visits.push({id,date:T0,time:hhmm(),name:nm,phone:String(phone||'').trim(),addr:String(addr||'').trim(),pkg:p.id,price:p.price,by:S.user.id,up:''});
  return addTx('membership',S.user.id,method,p.price,[{name:'Kunjungan Harian'+(nm?' - '+nm:'')+' ('+p.name+')',qty:1,price:p.price,cost:0}],{vid:id,pk:p.id})}
-function newMember(name,phone,pkg,method,tid,addr){const id=uid(),num=Math.max(0,...S.members.map(x=>+String(x.code).replace(/\D/g,'')||0))+1;const p=PKG.find(x=>x.id==pkg);S.members.push({id,code:'GYM'+String(num).padStart(4,'0'),name,phone,addr:String(addr||'').trim(),pkg:p.id,end:iso(addD(TODAY,p.days)),freeze:false,joined:T0,tid:p.pt?(tid||''):'',ptu:0});return addTx('membership',S.user.id,method,p.price,[{name:'Membership '+p.name,qty:1,price:p.price,cost:0}],{mid:id,pk:p.id})}
+function newMember(name,phone,pkg,method,tid,addr){const id=uid(),num=Math.max(0,...S.members.map(x=>+(/^GYM(\d+)$/.exec(x.code)||[])[1]||0))+1;const p=PKG.find(x=>x.id==pkg);S.members.push({id,code:'GYM'+String(num).padStart(4,'0'),name,phone,addr:String(addr||'').trim(),pkg:p.id,end:iso(addD(TODAY,p.days)),freeze:false,joined:T0,tid:p.pt?(tid||''):'',ptu:0});return addTx('membership',S.user.id,method,p.price,[{name:'Membership '+p.name,qty:1,price:p.price,cost:0}],{mid:id,pk:p.id})}
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,v=el.dataset.v;
