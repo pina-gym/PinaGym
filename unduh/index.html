@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Unduh PinaGym</title>
-<meta name="description" content="Unduh aplikasi PinaGym versi terbaru untuk Android dan Windows.">
-<meta property="og:title" content="Unduh PinaGym"><meta property="og:description" content="Aplikasi PinaGym versi terbaru untuk Android dan Windows.">
+<meta name="description" content="Halaman unduh untuk pengguna PinaGym.">
+<meta property="og:title" content="Unduh PinaGym"><meta property="og:description" content="Khusus pengguna PinaGym yang sudah mendapat kode unduh.">
 <meta property="og:image" content="https://pinagym.hdt-bersama.web.id/icons/icon-512.png"><meta property="og:url" content="https://pinagym.hdt-bersama.web.id/unduh/">
+<meta name="robots" content="noindex">
 <meta name="theme-color" content="#111314"><link rel="icon" href="../icons/favicon.svg">
 <style>
 @font-face{font-family:Geist;font-weight:100 900;font-display:swap;src:url(../fonts/geist.woff2) format('woff2')}
@@ -20,23 +21,34 @@ a:focus-visible{outline:2px solid #f2f4f1;outline-offset:3px}
 h2{margin:32px 0 0;padding-bottom:10px;border-bottom:1px solid #2b3033;font-size:16px;font-weight:600}
 ol{margin:12px 0 0;padding-left:22px;font-size:15px}li{margin:7px 0}
 .cat{margin:20px 0 0;padding:12px 14px;border-radius:11px;background:#1a1d1f;font-size:15px}
+label{display:block;font-size:15px;margin-bottom:6px}input{width:100%;min-height:50px;padding:0 14px;margin-bottom:10px;border:1px solid #4a5156;border-radius:11px;background:#1a1d1f;color:#f2f4f1;font:inherit;letter-spacing:.08em;text-transform:uppercase}input:focus-visible,button:focus-visible{outline:2px solid #c3ea2b;outline-offset:2px}button.b{width:100%;border:0;font:inherit;font-weight:600;cursor:pointer}
 footer{margin-top:30px;color:#a0a8a3;font-size:14px;text-align:center}
 </style></head><body><main>
-<img src="../icons/icon-192.png" alt=""><h1>Unduh PinaGym</h1><p id="ket" role="status">Memeriksa versi terbaru</p>
-<a class="b" id="android" href="https://github.com/pina-gym/PinaGym/releases/latest">Unduh untuk Android</a>
-<a class="b s" id="windows" href="https://github.com/pina-gym/PinaGym/releases">Unduh untuk Windows</a>
+<img src="../icons/icon-192.png" alt=""><h1>Unduh PinaGym</h1><p id="ket" role="status">Masukkan kode unduh dari penjual</p>
+<form id="kunci"><label for="kode">Kode unduh</label><input id="kode" name="kode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" required><button class="b">Buka unduhan</button><p class="cat">Belum punya kode? <a href="https://wa.me/6285176968472?text=Halo%20ASKER%2C%20saya%20ingin%20memakai%20PinaGym%20di%20gym%20saya.">Tanya lewat WhatsApp</a>, atau <a href="../">coba demonya dulu</a>.</p></form>
+<div id="isi" hidden>
+<a class="b" id="android">Unduh untuk Android</a>
+<a class="b s" id="windows">Unduh untuk Windows</a>
 <section><h2>Cara memasang di Android</h2><ol><li>Buka berkas APK yang selesai diunduh.</li><li>Kalau Android bertanya, izinkan pemasangan dari sumber ini.</li><li>Tekan Instal, lalu buka PinaGym.</li></ol>
 <p class="cat">Sudah memakai PinaGym? Pasang di atas versi lama dan jangan hapus aplikasinya, supaya data gym tetap ada. Kalau pemasangan ditolak, unduh backup dulu dari menu Backup.</p></section>
+</div>
 <footer>Butuh Android 7 atau Windows 10 ke atas. Powered by PinaPOS</footer></main>
 <script>
 /* Versi terbaru dibaca dari cabang "info", yang diisi otomatis setiap rilis selesai diuji. Tidak ada yang perlu diubah di sini saat versi baru terbit. */
 {const $=i=>document.getElementById(i),hp=/Android/i.test(navigator.userAgent);
 const POLA={android:/^https:\/\/github\.com\/pina-gym\/PinaGym\/releases\/download\/android-v[\d.]+\/PinaGym-[\d.]+\.apk$/,windows:/^https:\/\/github\.com\/pina-gym\/PinaGym\/releases\/download\/windows-v[\d.]+\/PinaGym-Setup-[\d.]+\.exe$/};
 const ambil=async n=>{const r=await fetch('https://raw.githubusercontent.com/pina-gym/PinaGym/info/'+n+'.json?t='+Math.floor(Date.now()/3e5),{cache:'no-store'});if(!r.ok)throw 0;const x=await r.json();if(!POLA[n].test(x.u))throw 0;$(n).href=x.u;return x};
+/* Halaman hanya dibuka dengan kode: diketik, atau ikut di tautan (unduh/#KODE). Yang disimpan di sini cuma sidiknya. */
+const SIDIK='6d67738af4f22897ff9c159adc839f3622877f5cc0f8e4a2bcbcca2d911dfb25';
+const cocok=async k=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('pinagym:'+k)))].map(x=>x.toString(16).padStart(2,'0')).join('')===SIDIK;
+const buka=()=>{$('kunci').hidden=true;$('isi').hidden=false;$('ket').textContent='Memeriksa versi terbaru';
 ambil('windows').then(x=>{$('windows').textContent='Unduh untuk Windows, '+x.mb+' MB'}).catch(()=>{});
 ambil('android').then(x=>{$('ket').textContent='Versi Android '+x.v+', '+x.mb+' MB';
  /* dibuka dari HP Android: unduhan langsung dimulai, sekali saja per kunjungan */
  let sudah=false;try{sudah=sessionStorage.getItem('unduh')===x.v;sessionStorage.setItem('unduh',x.v)}catch(e){}
  if(hp&&!sudah){$('ket').textContent='Versi '+x.v+' sedang diunduh. Kalau tidak mulai, tekan tombol di bawah.';setTimeout(()=>{location.href=x.u},600)}
-}).catch(()=>{$('ket').textContent='Versi terbaru tidak bisa diperiksa. Tombol di bawah membuka halaman rilis.'})}
+}).catch(()=>{$('ket').textContent='Versi terbaru tidak bisa diperiksa. Muat ulang halaman ini, atau hubungi penjual.'})};
+const coba=async(k,ketik)=>{k=String(k).toUpperCase().replace(/[^A-Z0-9]/g,'');if(k&&await cocok(k))buka();else if(ketik){$('ket').textContent='Kode tidak cocok. Periksa lagi, lalu coba sekali lagi.';$('kode').focus()}};
+$('kunci').addEventListener('submit',e=>{e.preventDefault();coba($('kode').value,1)});
+coba(location.hash.slice(1),0);}
 </script></body></html>

@@ -91,8 +91,11 @@ Tulisan "Powered by PinaPOS" tampil di layar login, menu samping, bawah tiap hal
 
 ## Aplikasi Android dan Windows
 Keduanya berisi aplikasi web yang sama dan jalan tanpa internet. Datanya terpisah dari versi browser; samakan lewat kode sambung.
-- Unduh (tautan tetap untuk dibagikan): https://pinagym.hdt-bersama.web.id/unduh/ selalu memberi versi terbaru.
-- Semua versi: halaman [Releases](https://github.com/pina-gym/PinaGym/releases). Dibangun dan diuji otomatis oleh GitHub Actions setiap berkas aplikasi berubah.
+- Unduh: https://pinagym.hdt-bersama.web.id/unduh/ selalu memberi versi terbaru, dan hanya terbuka dengan kode unduh dari penjual.
+- Dibangun dan diuji otomatis oleh GitHub Actions setiap berkas aplikasi berubah.
 - `android/`: pembungkus WebView (cetak Bluetooth, kamera, bagikan, unduhan). APK hanya terbit bila rahasia `PINAGYM_KEYSTORE_B64` dan `PINAGYM_KEY_PASSWORD` (alias `pinagym`) sudah diisi di Settings > Secrets and variables > Actions.
 - `desktop/`: program Electron (printer Windows, port COM, salinan data harian 14 hari).
 - `nativ.js`: penghubung halaman ke fitur Android/Windows. `alat-salin.sh`: menyalin berkas web ke dalam aplikasi.
+
+## Situs web = demo
+Situs menayangkan versi demo: data contoh, tidak tersimpan, dan tidak bisa dipasang dari browser. Lapisannya ada di `situs/` dan dipasang oleh `situs/terapkan.sh` saat GitHub Pages dibangun. Berkas aplikasinya sendiri tidak diubah.
