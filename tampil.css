@@ -279,3 +279,6 @@ body::before{background:var(--nav)}
 @media(min-width:640px){.mb .hrb{margin:0}}
 @media print{.top,.bottom,.side,.dok{display:none!important}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* rating */
+.nilai{display:grid;gap:12px}.nilai h2{margin:0 0 4px}.nilai p{margin:0}.nilai .bintang{display:flex;gap:2px;border:0;padding:0;margin:0}.nilai .bintang label{position:relative;width:46px;height:46px;display:grid;place-items:center;cursor:pointer;margin:0}.nilai .bintang input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}.nilai .bintang span{width:34px;height:34px;background:color-mix(in srgb,var(--mut) 38%,transparent);clip-path:polygon(50% 4%,62% 36%,97% 38%,70% 59%,79% 93%,50% 73%,21% 93%,30% 59%,3% 38%,38% 36%)}.nilai .bintang .on span{background:#f5b32b}.nilai .bintang label:has(:focus-visible){outline:2px solid var(--brand);border-radius:10px}
+.nilai .anon{display:flex;align-items:center;gap:10px;min-height:40px;margin:0}.nilai .anon input{width:20px;height:20px;min-height:0;flex:none}.nilai input:disabled{opacity:.5}.nilai .st{min-height:1.4em;font-weight:600}.nilai .by{display:flex;gap:10px}.nilai .by .btn{flex:1}
