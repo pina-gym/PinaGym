@@ -35,6 +35,7 @@ Aplikasi manajemen gym dengan dashboard dan menu yang berbeda untuk tiap role (A
 - **Ubah dan hapus transaksi**: kasir untuk transaksinya sendiri, admin untuk semua (diatur di Hak akses); stok, masa aktif, dan rekap shift ikut disesuaikan, dan setiap perubahan tercatat beserta alasannya
 - **Shift ditutup otomatis** jam 23:59 kalau lupa ditutup; kas fisiknya bisa diisi keesokan harinya. Tanggal ikut berganti walau aplikasi tidak pernah dimatikan
 - **Impor member** dari aplikasi lama lewat formulir atau template CSV (izin `member.import`, bawaan hanya admin): sisa hari dihitung dari lama paket dikurangi hari berjalan, diperiksa dulu sebelum disimpan, dan tidak mengubah laporan penjualan
+- **Rating di situs ASKER**: admin diajak 3 hari setelah gym memakai data sungguhan, lalu tiap 3 hari sampai menilai; ada juga di Lainnya, Beri rating. Satu gym satu rating. Tidak muncul untuk kasir, trainer, dan di situs demo. Kodenya di `nilai.js`
 - **Tema warna**: bawaan hijau terang dan hitam, 10 tema solid, 6 tema kalem, atau warna bebas, plus mode terang/gelap (menu Lainnya → Tema warna).
 
 ## Pakai
